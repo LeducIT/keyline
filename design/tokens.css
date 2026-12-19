@@ -1,0 +1,22 @@
+:root {
+  color-scheme: dark;
+  --canvas: #0b0c10;
+  --panel: #111318;
+  --elevated: #161922;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.14);
+  --text: #f4f5f7;
+  --secondary: #9aa3b5;
+  --muted: #687083;
+  --accent: #5e6ad2;
+  --accent-hover: #7c86f5;
+  --backlog: #80899c;
+  --todo: #c4cbd9;
+  --in-progress: #f5bf54;
+  --in-review: #b599ff;
+  --done: #7586fa;
+  --canceled: #dd8686;
+  --duplicate: #86a6b8;
+  --ui: 'Inter Variable', Inter, sans-serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+}
