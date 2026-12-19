@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Keyline Design System — Shared Tokens
+   Canonical source: design/tokens.css
+   Used identically by the Keyline landing page and the Keyline web app SPA.
+   ========================================================================== */
+
+:root {
+  /* Surfaces (dark-first obsidian / slate hierarchy) */
+  --kl-bg-canvas: #0b0c10;
+  --kl-bg-surface: #111318;
+  --kl-bg-elevated: #161922;
+  --kl-bg-hover: #1c202c;
+  --kl-bg-active: #222736;
+  --kl-bg-overlay: rgba(7, 8, 12, 0.76);
+
+  /* Hairline borders */
+  --kl-border-subtle: rgba(255, 255, 255, 0.06);
+  --kl-border-default: rgba(255, 255, 255, 0.09);
+  --kl-border-strong: rgba(255, 255, 255, 0.15);
+  --kl-border-accent: rgba(94, 106, 210, 0.48);
+
+  /* Typography colors */
+  --kl-text-primary: #f4f5f7;
+  --kl-text-secondary: #9aa3b5;
+  --kl-text-tertiary: #6b7488;
+  --kl-text-inverse: #0b0c10;
+
+  /* Brand accent (electric indigo / violet) */
+  --kl-accent: #5e6ad2;
+  --kl-accent-bright: #7c86f5;
+  --kl-accent-soft: rgba(94, 106, 210, 0.16);
+  --kl-accent-glow: rgba(124, 134, 245, 0.24);
+
+  /* Semantic issue status colors */
+  --kl-status-backlog: #6b7488;
+  --kl-status-todo: #9aa3b5;
+  --kl-status-in-progress: #f5a623;
+  --kl-status-in-review: #7c86f5;
+  --kl-status-done: #3ecf8e;
+  --kl-status-canceled: #ef5f67;
+
+  /* Priority colors */
+  --kl-priority-urgent: #ef5f67;
+  --kl-priority-high: #f59e0b;
+  --kl-priority-medium: #7c86f5;
+  --kl-priority-low: #6b7488;
+
+  /* Actor badges (AI Agent vs Human) */
+  --kl-agent-bg: rgba(124, 134, 245, 0.14);
+  --kl-agent-border: rgba(124, 134, 245, 0.34);
+  --kl-agent-text: #a5aeff;
+  --kl-human-bg: rgba(62, 207, 142, 0.12);
+  --kl-human-border: rgba(62, 207, 142, 0.3);
+  --kl-human-text: #6ee7b7;
+
+  /* Typography */
+  --kl-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --kl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type scale */
+  --kl-text-xs: 0.75rem;     /* 12px */
+  --kl-text-sm: 0.8125rem;   /* 13px */
+  --kl-text-base: 0.9375rem; /* 15px */
+  --kl-text-lg: 1.125rem;    /* 18px */
+  --kl-text-xl: 1.375rem;    /* 22px */
+
+  /* Radii */
+  --kl-radius-xs: 4px;
+  --kl-radius-sm: 6px;
+  --kl-radius-md: 10px;
+  --kl-radius-lg: 14px;
+  --kl-radius-xl: 18px;
+  --kl-radius-pill: 9999px;
+
+  /* Elevation / shadows */
+  --kl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --kl-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --kl-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --kl-shadow-accent: 0 0 0 1px rgba(124, 134, 245, 0.25), 0 8px 28px rgba(94, 106, 210, 0.24);
+
+  /* Layout & motion */
+  --kl-container-max: 1160px;
+  --kl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kl-duration-fast: 140ms;
+  --kl-duration-base: 220ms;
+}
