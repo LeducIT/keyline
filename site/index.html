@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keyline — AI-First, Open-Source Linear Alternative on Cloudflare</title>
+  <meta name="description" content="Keyline is a simplified, AI-first open-source (MIT) Linear alternative built for vibe coding and autonomous agents. Built-in /mcp server, REST API, webhooks, and a fast Linear-style human dashboard — 100% free on Cloudflare Workers, D1, and R2." />
+  <meta property="og:title" content="Keyline — AI-First Linear Alternative for Vibe Coding" />
+  <meta property="og:description" content="Built for autonomous AI agents first (/mcp, REST API, Bearer tokens, webhooks) with a clean Linear-style dashboard for humans. 100% free on Cloudflare, MIT licensed." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0c10" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="nav-wrap">
+    <nav class="container nav" aria-label="Primary">
+      <a href="#" class="brand" aria-label="Keyline Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="#161922"/>
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+            <path d="M9.5 8.5V23.5" stroke="#F4F5F7" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M14.5 16L21.5 9" stroke="#7C86F5" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M14.5 16L22 23.5" stroke="#5E6AD2" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="14.5" cy="16" r="2.2" fill="#F4F5F7"/>
+          </svg>
+        </span>
+        <span class="brand-name">Keyline</span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#mcp">MCP &amp; Agents</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#deploy">Deploy</a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="https://github.com/LeducIT/keyline" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#deploy" class="btn btn-primary btn-sm">Deploy to Cloudflare</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>MIT Open Source</span>
+          <span class="sep">&middot;</span>
+          <span>100% Free on Cloudflare</span>
+          <span class="sep">&middot;</span>
+          <span>Built-in <code>/mcp</code></span>
+        </div>
+
+        <h1>
+          The <span class="text-accent">AI-first</span> Linear alternative<br class="hide-sm" />
+          built for vibe coding.
+        </h1>
+
+        <p class="hero-sub">
+          Designed primarily so autonomous AI agents can plan, triage, and ship tickets natively over
+          <strong>MCP</strong>, <strong>REST</strong>, and <strong>webhooks</strong> &mdash; while giving humans a fast,
+          familiar Linear-style dashboard whenever you want to read, review, or jump in.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#deploy" class="btn btn-primary btn-lg">
+            <span>Deploy to Cloudflare</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="https://github.com/LeducIT/keyline" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            <span>View on GitHub</span>
+          </a>
+        </div>
+
+        <div class="hero-endpoint" role="group" aria-label="MCP endpoint snippet">
+          <span class="endpoint-tag">MCP</span>
+          <code id="heroEndpointText">https://your-keyline.example.com/mcp</code>
+          <button class="copy-btn" type="button" data-copy="https://your-keyline.example.com/mcp" aria-label="Copy MCP endpoint URL">
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Product Preview Mockup -->
+      <div class="app-frame" aria-label="Interactive Keyline application preview">
+        <div class="app-chrome">
+          <div class="chrome-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="chrome-title">
+            <span class="chrome-lock" aria-hidden="true">&#9679;</span>
+            <span>keyline &mdash; workspace</span>
+          </div>
+          <button type="button" class="chrome-cmdk" id="openCmdK" title="Open Quick Search (Cmd+K)">
+            <span>Quick Search</span>
+            <kbd>&#8984;K</kbd>
+          </button>
+        </div>
+
+        <div class="app-shell">
+          <!-- Mockup Sidebar -->
+          <aside class="app-sidebar" aria-label="Demo workspace navigation">
+            <div class="sidebar-group">
+              <div class="sidebar-label">Views</div>
+              <button type="button" class="sidebar-item is-active" data-view="board">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="2" width="3.5" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="6.25" y="2" width="3.5" height="8.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="11" y="2" width="3.5" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/>
+                </svg>
+                <span>Kanban Board</span>
+              </button>
+              <button type="button" class="sidebar-item" data-view="list">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 4h11M2.5 8h11M2.5 12h7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>List View</span>
+              </button>
+              <button type="button" class="sidebar-item" data-view="agent">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 4.5 6.5 8 3 11.5M8.5 11.5H13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Agent Feed</span>
+                <span class="sidebar-pill">MCP</span>
+              </button>
+            </div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-label">Teams</div>
+              <button type="button" class="sidebar-item is-team-active" data-team="ALL">
+                <span class="team-dot team-dot-all"></span>
+                <span>All Teams</span>
+                <span class="sidebar-count" id="countAll">7</span>
+              </button>
+              <button type="button" class="sidebar-item" data-team="ENG">
+                <span class="team-dot team-dot-eng"></span>
+                <span>ENG &middot; Engineering</span>
+                <span class="sidebar-count" id="countEng">5</span>
+              </button>
+              <button type="button" class="sidebar-item" data-team="OPS">
+                <span class="team-dot team-dot-ops"></span>
+                <span>OPS &middot; Operations</span>
+                <span class="sidebar-count" id="countOps">2</span>
+              </button>
+            </div>
+
+            <div class="sidebar-footer">
+              <div class="mcp-status">
+                <span class="mcp-status-dot"></span>
+                <div>
+                  <div class="mcp-status-title">/mcp live</div>
+                  <div class="mcp-status-sub">6 tools &middot; Bearer auth</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Mockup Main Stage -->
+          <div class="app-main">
+            <div class="app-toolbar">
+              <div class="toolbar-left">
+                <span class="toolbar-title" id="mockupTitle">All Teams</span>
+                <span class="toolbar-meta" id="mockupMeta">7 issues &middot; Click any ticket to inspect</span>
+              </div>
+              <div class="toolbar-tabs" role="tablist" aria-label="Switch mockup view">
+                <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-view="board">Board</button>
+                <button type="button" class="tab-pill" role="tab" aria-selected="false" data-view="list">List</button>
+                <button type="button" class="tab-pill" role="tab" aria-selected="false" data-view="agent">Agent Feed</button>
+              </div>
+            </div>
+
+            <div class="app-canvas" id="appCanvas"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Keyline Feature Grid -->
+    <section class="section container" id="features">
+      <div class="section-head">
+        <span class="section-eyebrow">Why Keyline</span>
+        <h2>Built for autonomous agents.<br />Effortless for humans.</h2>
+        <p>
+          Traditional issue trackers were built for endless forms and seat-based billing. Keyline strips
+          everything down to fast agent primitives and a crisp Linear-inspired interface.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7l5 5-5 5M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Native <code>/mcp</code> Server</h3>
+          <p>
+            Connect Cursor, Claude, or any MCP-compatible agent in seconds. Scoped Bearer tokens let
+            agents list, search, create, update, and comment on tickets natively.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="5" height="16" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="9.5" y="4" width="5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="16" y="4" width="5" height="14" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </div>
+          <h3>Familiar Linear-Style Dashboard</h3>
+          <p>
+            When a human wants to review progress or jump in: instant List view, smooth drag-and-drop
+            Kanban board, <code>Cmd+K</code> search, and Markdown comments with R2 image uploads.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 18h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 7.5 4 4 0 0 0 6.5 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>100% Free Cloudflare Stack</h3>
+          <p>
+            One Cloudflare Worker, one D1 SQLite database, and one R2 bucket for attachments. No
+            containers, no Postgres bill, no per-seat pricing &mdash; ever.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="10.5" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Zero-Friction Auth</h3>
+          <p>
+            Humans sign in through Cloudflare Access email One-Time PIN (no OAuth app plumbing).
+            Agents and automation scripts authenticate with hashed Bearer API tokens.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Sequential 3-Letter Keys</h3>
+          <p>
+            Organize teams with crisp prefixes like <code>ENG-142</code> and <code>OPS-41</code>.
+            Strict per-team sequential numbering is preserved automatically across imports.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 12h13m0 0-4-4m4 4-4 4M20 5v14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>One-Command Linear Migration</h3>
+          <p>
+            Bring your history with you. The built-in GraphQL import script migrates teams, projects,
+            labels, issues, and comments from Linear with exact issue numbers intact.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- MCP & Vibe Coding Section -->
+    <section class="section container" id="mcp">
+      <div class="section-head">
+        <span class="section-eyebrow">MCP &amp; Vibe Coding</span>
+        <h2>Plug your agents straight into your backlog.</h2>
+        <p>
+          Drop Keyline into your IDE or agent runner with a 6-line <code>mcp.json</code>. Your agents
+          pick up tickets, post implementation notes, and move work to <em>In Review</em> automatically.
+        </p>
+      </div>
+
+      <div class="mcp-grid">
+        <div class="code-panel">
+          <div class="code-header">
+            <div class="code-tabs" role="tablist" aria-label="Integration snippet tabs">
+              <button type="button" class="code-tab is-active" data-snippet="mcp">mcp.json</button>
+              <button type="button" class="code-tab" data-snippet="rest">REST API</button>
+              <button type="button" class="code-tab" data-snippet="webhook">Webhook</button>
+            </div>
+            <button type="button" class="copy-btn" id="copyCodePanel">
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <pre class="code-body"><code id="codePanelContent"></code></pre>
+        </div>
+
+        <div class="tools-panel">
+          <div class="tools-block">
+            <h3>Built-in MCP Tools</h3>
+            <ul class="tool-list">
+              <li><code>list_issues</code><span>Filter by team, status, assignee, priority, or label</span></li>
+              <li><code>search_issues</code><span>Full-text search across keys, titles, and Markdown bodies</span></li>
+              <li><code>get_issue</code><span>Read full ticket metadata, comments, and R2 attachments</span></li>
+              <li><code>create_issue</code><span>Mint the next sequential key (e.g. <code>ENG-145</code>)</span></li>
+              <li><code>update_issue</code><span>Transition status, priority, labels, project, or assignee</span></li>
+              <li><code>add_comment</code><span>Post Markdown progress logs, diffs, or review summaries</span></li>
+            </ul>
+          </div>
+
+          <div class="tools-block">
+            <h3>Outbound Webhooks</h3>
+            <div class="event-chips">
+              <span class="event-chip"><code>issue.created</code></span>
+              <span class="event-chip"><code>issue.updated</code></span>
+              <span class="event-chip"><code>comment.created</code></span>
+            </div>
+            <p class="tools-note">
+              HMAC-signed JSON deliveries trigger your coding agents, CI pipelines, or chat notifications
+              the instant a ticket moves.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="section container" id="architecture">
+      <div class="section-head">
+        <span class="section-eyebrow">Architecture</span>
+        <h2>One Worker. Zero servers. $0/month.</h2>
+        <p>
+          Everything &mdash; the SPA frontend, REST API, <code>/mcp</code> server, and webhook dispatcher &mdash;
+          ships as a single Cloudflare Worker backed by D1 and R2.
+        </p>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-diagram" role="img" aria-label="Keyline Cloudflare architecture diagram">
+          <div class="arch-tier arch-clients">
+            <div class="arch-node arch-node-agent">
+              <span class="arch-badge">AI Agents &amp; IDEs</span>
+              <h4>Autonomous Clients</h4>
+              <p>Cursor, Claude, custom bots</p>
+              <code>/mcp + REST &middot; Bearer Token</code>
+            </div>
+            <div class="arch-node arch-node-human">
+              <span class="arch-badge arch-badge-human">Humans</span>
+              <h4>Linear-Style Web UI</h4>
+              <p>Board, List, Cmd+K, Markdown</p>
+              <code>Cloudflare Access &middot; Email OTP</code>
+            </div>
+          </div>
+
+          <div class="arch-arrows" aria-hidden="true">
+            <svg viewBox="0 0 600 44" fill="none" preserveAspectRatio="none">
+              <path d="M150 0V22H300V44" stroke="rgba(124,134,245,0.55)" stroke-width="1.5"/>
+              <path d="M450 0V22H300V44" stroke="rgba(62,207,142,0.5)" stroke-width="1.5"/>
+              <circle cx="300" cy="40" r="3" fill="#7C86F5"/>
+            </svg>
+          </div>
+
+          <div class="arch-tier arch-core">
+            <div class="arch-worker">
+              <div class="arch-worker-head">
+                <span class="worker-pill">Single Cloudflare Worker</span>
+                <span class="worker-sub">Global Edge &middot; Zero Cold-Start Servers</span>
+              </div>
+              <div class="worker-modules">
+                <div class="worker-mod"><strong>Static SPA</strong><span>Board, List, Cmd+K</span></div>
+                <div class="worker-mod"><strong>REST API</strong><span>JSON CRUD &amp; Upload</span></div>
+                <div class="worker-mod"><strong>Built-in /mcp</strong><span>Streamable MCP Server</span></div>
+                <div class="worker-mod"><strong>Webhooks</strong><span>Signed Event Dispatch</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-arrows" aria-hidden="true">
+            <svg viewBox="0 0 600 44" fill="none" preserveAspectRatio="none">
+              <path d="M300 0V22H150V44" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+              <path d="M300 0V22H450V44" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+              <circle cx="150" cy="40" r="3" fill="#9AA3B5"/>
+              <circle cx="450" cy="40" r="3" fill="#9AA3B5"/>
+            </svg>
+          </div>
+
+          <div class="arch-tier arch-storage">
+            <div class="arch-node">
+              <span class="arch-badge arch-badge-neutral">Database</span>
+              <h4>Cloudflare D1 (SQLite)</h4>
+              <p>Teams, sequential counters, issues, comments, labels, hashed API tokens</p>
+            </div>
+            <div class="arch-node">
+              <span class="arch-badge arch-badge-neutral">Object Storage</span>
+              <h4>Cloudflare R2</h4>
+              <p>Drag-and-drop screenshots, videos, and issue attachments with zero egress fees</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-pills">
+          <span>$0/mo Cloudflare Free Tier</span>
+          <span>Single-command deploy</span>
+          <span>SQLite + R2 durability</span>
+          <span>MIT Open Source</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deploy to Cloudflare Section -->
+    <section class="section container" id="deploy">
+      <div class="section-head">
+        <span class="section-eyebrow">Deploy in 2 Minutes</span>
+        <h2>Self-host free on your Cloudflare account.</h2>
+        <p>
+          Fork or clone the repo, provision a free D1 database and R2 bucket, and push live with Wrangler.
+          No Docker, no VPC, no credit card surprises.
+        </p>
+      </div>
+
+      <div class="deploy-grid">
+        <ol class="deploy-steps">
+          <li class="deploy-step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-top">
+                <h3>Clone the repository</h3>
+                <button type="button" class="copy-btn copy-btn-sm" data-copy="git clone https://github.com/LeducIT/keyline.git && cd keyline && npm install">
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre><code>git clone https://github.com/LeducIT/keyline.git &amp;&amp; cd keyline &amp;&amp; npm install</code></pre>
+            </div>
+          </li>
+
+          <li class="deploy-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-top">
+                <h3>Create your D1 database</h3>
+                <button type="button" class="copy-btn copy-btn-sm" data-copy="npx wrangler d1 create keyline-db">
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre><code>npx wrangler d1 create keyline-db</code></pre>
+            </div>
+          </li>
+
+          <li class="deploy-step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-top">
+                <h3>Create your R2 attachments bucket</h3>
+                <button type="button" class="copy-btn copy-btn-sm" data-copy="npx wrangler r2 bucket create keyline-attachments">
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre><code>npx wrangler r2 bucket create keyline-attachments</code></pre>
+            </div>
+          </li>
+
+          <li class="deploy-step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="step-top">
+                <h3>Configure <code>wrangler.toml</code> &amp; deploy</h3>
+                <button type="button" class="copy-btn copy-btn-sm" data-copy="cp wrangler.toml.example wrangler.toml && npx wrangler deploy">
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre><code>cp wrangler.toml.example wrangler.toml &amp;&amp; npx wrangler deploy</code></pre>
+            </div>
+          </li>
+        </ol>
+
+        <div class="deploy-footer-cta">
+          <div>
+            <h3>Ready to give your agents their own backlog?</h3>
+            <p>Star the repository, inspect the schema, or open an issue on GitHub.</p>
+          </div>
+          <div class="deploy-footer-actions">
+            <button type="button" class="btn btn-secondary" data-copy="git clone https://github.com/LeducIT/keyline.git && cd keyline && npm install && npx wrangler d1 create keyline-db && npx wrangler r2 bucket create keyline-attachments && cp wrangler.toml.example wrangler.toml && npx wrangler deploy">
+              <span class="copy-label">Copy all commands</span>
+            </button>
+            <a href="https://github.com/LeducIT/keyline" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <span>Open GitHub Repo</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-wrap">
+    <div class="container footer">
+      <div class="footer-left">
+        <a href="#" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="#161922"/>
+              <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+              <path d="M9.5 8.5V23.5" stroke="#F4F5F7" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M14.5 16L21.5 9" stroke="#7C86F5" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M14.5 16L22 23.5" stroke="#5E6AD2" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="14.5" cy="16" r="2.2" fill="#F4F5F7"/>
+            </svg>
+          </span>
+          <span class="brand-name">Keyline</span>
+        </a>
+        <span class="footer-tagline">Built for agents and humans.</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/LeducIT/keyline" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/LeducIT/keyline/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/LeducIT/keyline/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cmd+K Command Palette Modal -->
+  <div class="modal-backdrop" id="cmdkModal" hidden aria-hidden="true">
+    <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Quick search">
+      <div class="cmdk-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input type="text" id="cmdkInput" placeholder="Search issues (e.g. ENG-142, mcp, R2) or jump to a view..." autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmdk-results" id="cmdkResults"></div>
+    </div>
+  </div>
+
+  <!-- Issue Detail Modal -->
+  <div class="modal-backdrop" id="issueModal" hidden aria-hidden="true">
+    <div class="issue-dialog" role="dialog" aria-modal="true" aria-labelledby="issueModalTitle">
+      <div class="issue-dialog-head">
+        <div class="issue-dialog-key" id="issueModalKey"></div>
+        <button type="button" class="icon-close" id="closeIssueModal" aria-label="Close issue detail">&times;</button>
+      </div>
+      <h3 class="issue-dialog-title" id="issueModalTitle"></h3>
+      <div class="issue-dialog-meta" id="issueModalMeta"></div>
+      <p class="issue-dialog-desc" id="issueModalDesc"></p>
+      <div class="issue-dialog-comments">
+        <div class="comments-label">Activity</div>
+        <div id="issueModalComments"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
