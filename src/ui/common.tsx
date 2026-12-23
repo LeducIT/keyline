@@ -29,6 +29,14 @@ export const Workspace = createContext<{
   create: (draft: Draft) => void
 }>(null!)
 export const useWorkspace = () => useContext(Workspace)
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
 export async function api<T = unknown>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const upload = data instanceof FormData
   const res = await fetch('/api/v1/' + path, {
@@ -36,8 +44,10 @@ export async function api<T = unknown>(path: string, method = 'GET', data?: unkn
     headers: upload ? {} : { 'Content-Type': 'application/json' },
     body: upload ? data : JSON.stringify(data),
   })
-  if (!res.ok)
-    throw Error(((await res.json().catch(() => ({}))) as { error?: string }).error || res.statusText)
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string }
+    throw new ApiError(res.status, body.error || res.statusText)
+  }
   return res.json()
 }
 export const message = (e: unknown) => (e instanceof Error ? e.message : 'Request failed')

@@ -17,7 +17,7 @@ const issue = {
   comments: [],
 }
 beforeEach(() => {
-  window.location.hash = ''
+  history.replaceState(null, '', '/')
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
   }
@@ -35,6 +35,8 @@ beforeEach(() => {
         'issues/ENG-1': issue,
       }
       if (init.method === 'PATCH') return Response.json({ ...issue, ...JSON.parse(String(init.body)) })
+      if (route.startsWith('issues/') && !records[route])
+        return Response.json({ error: 'Not found' }, { status: 404 })
       return Response.json(records[route] || [])
     }),
   )
@@ -42,6 +44,48 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+})
+it.each(['/issue/ENG-1', '/issues/eNg-1/', '/#ENG-1', '/issue/eng-1/#ENG-2'])(
+  'opens the linked issue at %s and closes to the list',
+  async (url) => {
+    history.replaceState(null, '', url)
+    render(<App />)
+    await screen.findByDisplayValue(issue.title)
+    expect(screen.getByRole('dialog', { name: issue.key })).toBeTruthy()
+    fireEvent.click(screen.getByTitle('Close'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(location.pathname + location.hash).toBe('/')
+  },
+)
+it('pushes the issue path and follows Back and Forward', async () => {
+  history.replaceState(null, '', '/?view=list')
+  render(<App />)
+  fireEvent.click(await screen.findByText(issue.title))
+  await screen.findByDisplayValue(issue.title)
+  expect(location.pathname + location.search + location.hash).toBe('/issue/ENG-1?view=list')
+  history.back()
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(location.pathname).toBe('/')
+  history.forward()
+  await screen.findByDisplayValue(issue.title)
+  fireEvent.click(screen.getByTitle('Close'))
+  expect(location.pathname + location.search + location.hash).toBe('/?view=list')
+})
+it('responds to a legacy hash change after startup', async () => {
+  render(<App />)
+  await screen.findByText(issue.title)
+  history.replaceState(null, '', '/#eng-1')
+  fireEvent(window, new HashChangeEvent('hashchange'))
+  await screen.findByDisplayValue(issue.title)
+})
+it('keeps a missing issue visible until the drawer is closed', async () => {
+  history.replaceState(null, '', '/issue/ENG-404')
+  render(<App />)
+  expect((await screen.findByRole('alert')).textContent).toBe('Issue ENG-404 was not found.')
+  expect(location.pathname).toBe('/issue/ENG-404')
+  fireEvent.click(screen.getByTitle('Close'))
+  expect(location.pathname).toBe('/')
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 it('opens a result with the command palette and edits a field', async () => {
   render(<App />)

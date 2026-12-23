@@ -5,6 +5,7 @@ import { ArrowUp, GitBranch, GitPullRequest, Link2, Paperclip, Plus, Trash2 } fr
 import { priorities, statuses, type Detail, type Issue } from '../shared'
 import {
   api,
+  ApiError,
   Avatar,
   choices,
   Close,
@@ -280,7 +281,9 @@ export function IssueDrawer({
     try {
       setItem(await api<Detail>('issues/' + encodeURIComponent(issueKey)))
     } catch (e) {
-      setError(message(e))
+      setError(
+        e instanceof ApiError && e.status === 404 ? `Issue ${issueKey} was not found.` : message(e),
+      )
     }
   }
   useEffect(() => {
@@ -329,7 +332,7 @@ export function IssueDrawer({
       </div>
       <div className="scroll">
         {error ? (
-          <p>{error}</p>
+          <p role="alert">{error}</p>
         ) : issueKey && !item ? (
           <p>Loading…</p>
         ) : (
