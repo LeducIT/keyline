@@ -287,6 +287,10 @@ function Palette({
     </Modal>
   )
 }
+function issueKeyFromUrl() {
+  const key = location.pathname.match(/^\/issues?\/([^/]+)\/?$/i)?.[1] ?? location.hash.slice(1)
+  return /^[a-z]{3}-\d+$/i.test(key) ? key.toUpperCase() : ''
+}
 export function App() {
   const [loadError, setLoadError] = useState('')
   const [catalog, setCatalog] = useState<Catalog>(),
@@ -298,7 +302,7 @@ export function App() {
   const [palette, setPalette] = useState(false),
     [settings, setSettings] = useState<Resource>(),
     [menu, setMenu] = useState(false)
-  const [key, setKey] = useState(location.hash.slice(1)),
+  const [key, setKey] = useState(issueKeyFromUrl),
     [draft, setDraft] = useState<Draft>(),
     [toast, setToast] = useState('')
   const timer = useRef<number>(0),
@@ -332,10 +336,11 @@ export function App() {
       }
     }
   }
-  function open(id = '') {
+  function open(issueKey = '') {
+    const path = issueKey ? '/issue/' + issueKey : '/'
+    if (location.pathname !== path || location.hash) history.pushState(null, '', path + location.search)
     setDraft(undefined)
-    location.hash = id
-    setKey(id)
+    setKey(issueKey)
   }
   function create(initial: Draft = {}) {
     if (!catalog?.teams.length) {
@@ -354,16 +359,18 @@ export function App() {
   }
   useEffect(() => {
     void reload()
-    function hash() {
-      setKey(location.hash.slice(1))
+    function syncLocation() {
+      setKey(issueKeyFromUrl())
       setDraft(undefined)
     }
-    window.addEventListener('hashchange', hash)
+    window.addEventListener('popstate', syncLocation)
+    window.addEventListener('hashchange', syncLocation)
     const interval = setInterval(() => {
       if (!document.hidden) void reload()
     }, 60000)
     return () => {
-      window.removeEventListener('hashchange', hash)
+      window.removeEventListener('popstate', syncLocation)
+      window.removeEventListener('hashchange', syncLocation)
       clearInterval(interval)
     }
   }, [])
