@@ -479,9 +479,19 @@
               </div>
               <pre><code>npx wrangler d1 create keyline &amp;&amp; npx wrangler r2 bucket create keyline-files</code></pre>
               <p class="step-note">
-                Paste the returned <code>database_id</code> into <code>wrangler.toml</code> and set
-                <code>CF_ACCESS_TEAM_DOMAIN</code> and <code>CF_ACCESS_AUD</code> under <code>[vars]</code>.
+                Paste the returned <code>database_id</code> into <code>wrangler.toml</code>. Then, in
+                Cloudflare Zero Trust, enable the <strong>One-time PIN</strong> identity provider and
+                create a <strong>self-hosted Access application</strong> covering your dashboard
+                hostname, and copy its team domain (without <code>https://</code>) into
+                <code>CF_ACCESS_TEAM_DOMAIN</code> and Audience tag into <code>CF_ACCESS_AUD</code>
+                under <code>[vars]</code> (missing or invalid values fail closed on sign-in).
               </p>
+              <a class="step-link" href="https://github.com/LeducIT/keyline#deploy-to-cloudflare" target="_blank" rel="noopener noreferrer">
+                <span>Read full Cloudflare Access &amp; deploy steps in README.md</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
             </div>
           </li>
 

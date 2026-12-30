@@ -4,6 +4,7 @@
    ========================================================================== */
 
 /* Self-hosted variable fonts (zero third-party requests, zero swap CLS) */
+/* Metric-matched fallback @font-face rules live in design/tokens.css / site/tokens.css */
 @font-face {
   font-family: 'Inter Variable';
   font-style: normal;
@@ -14,30 +15,12 @@
 }
 
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
-  ascent-override: 90.2%;
-  descent-override: 22.48%;
-  line-gap-override: 0%;
-  size-adjust: 107.4%;
-}
-
-@font-face {
   font-family: 'JetBrains Mono Variable';
   font-style: normal;
   font-display: optional;
   font-weight: 100 800;
   src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono Fallback';
-  src: local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New');
-  ascent-override: 102%;
-  descent-override: 30%;
-  line-gap-override: 0%;
-  size-adjust: 100%;
 }
 
 *,
@@ -65,8 +48,8 @@ body {
   overflow-x: clip;
 }
 
-html.is-modal-open,
-body.is-modal-open {
+/* Lock only html so body never becomes a scroll container that detaches the sticky header */
+html.is-modal-open {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -161,6 +144,7 @@ input:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   font-weight: 600;
   letter-spacing: -0.02em;
   flex-shrink: 0;
@@ -184,6 +168,9 @@ input:focus-visible,
 }
 
 .nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--kl-text-sm);
   color: var(--kl-text-secondary);
   white-space: nowrap;
@@ -361,7 +348,9 @@ input:focus-visible,
 .hero-endpoint {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
   max-width: 100%;
   padding: 6px 8px 6px 10px;
   border-radius: var(--kl-radius-md);
@@ -385,8 +374,7 @@ input:focus-visible,
 .hero-endpoint code {
   font-size: 0.8rem;
   color: var(--kl-text-secondary);
-  overflow-x: auto;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -929,14 +917,20 @@ input:focus-visible,
   background: var(--kl-bg-canvas);
   border: 1px solid var(--kl-border-subtle);
   font-size: 0.75rem;
+  line-height: 1.55;
   color: var(--kl-text-secondary);
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 
 /* Sections */
 .section {
   padding: 88px 24px 16px;
+}
+
+.section[tabindex="-1"]:focus {
+  outline: none;
 }
 
 .section-head {
@@ -1088,7 +1082,8 @@ input:focus-visible,
   font-size: 0.8rem;
   line-height: 1.65;
   color: #d8deeb;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 
@@ -1411,8 +1406,10 @@ input:focus-visible,
   background: var(--kl-bg-canvas);
   border: 1px solid var(--kl-border-subtle);
   font-size: 0.78rem;
+  line-height: 1.55;
   color: #d8deeb;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 
@@ -1426,6 +1423,25 @@ input:focus-visible,
 .step-note code {
   color: var(--kl-text-primary);
   font-size: 0.78rem;
+}
+
+.step-note strong {
+  color: var(--kl-text-primary);
+  font-weight: 500;
+}
+
+.step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  min-height: 36px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--kl-agent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--kl-duration-fast) var(--kl-ease);
 }
 
 .deploy-footer-cta {
@@ -1488,13 +1504,23 @@ input:focus-visible,
 .footer-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 4px 20px;
   font-size: var(--kl-text-sm);
   color: var(--kl-text-secondary);
 }
 
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
 /* Modals (Issue Detail & Cmd+K) */
 .modal-backdrop {
+  --modal-pad-top: clamp(16px, 8dvh, 72px);
+  --modal-pad-bottom: 24px;
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -1503,7 +1529,7 @@ input:focus-visible,
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(16px, 8vh, 72px) 16px 24px;
+  padding: var(--modal-pad-top) 16px var(--modal-pad-bottom);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1524,7 +1550,7 @@ input:focus-visible,
 .issue-dialog {
   width: 100%;
   max-width: 580px;
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - var(--modal-pad-top) - var(--modal-pad-bottom));
   display: flex;
   flex-direction: column;
   border-radius: var(--kl-radius-lg);
@@ -1744,7 +1770,8 @@ input:focus-visible,
   .code-tab:hover {
     color: var(--kl-text-primary);
   }
-  .footer-links a:hover {
+  .footer-links a:hover,
+  .step-link:hover {
     color: var(--kl-text-primary);
   }
   .cmdk-item:hover {
@@ -1843,15 +1870,24 @@ input:focus-visible,
   .arch-diagram {
     gap: 14px;
   }
+  .btn,
   .btn-sm,
   .tab-pill,
   .copy-btn,
   .chrome-cmdk,
-  .code-tab {
+  .code-tab,
+  .step-link,
+  .brand,
+  .footer-links a {
     min-height: 44px;
   }
-  .copy-btn {
+  .copy-btn,
+  .tab-pill,
+  .code-tab,
+  .footer-links a {
     min-width: 44px;
+  }
+  .copy-btn {
     padding: 0 14px;
   }
   .tab-pill {
@@ -1860,6 +1896,12 @@ input:focus-visible,
   .code-tab {
     padding: 0 12px;
   }
+  .cmdk-input-wrap {
+    padding: 6px 16px;
+  }
+  .cmdk-input-wrap input {
+    min-height: 44px;
+  }
   .icon-close {
     width: 44px;
     height: 44px;
@@ -1867,12 +1909,30 @@ input:focus-visible,
 }
 
 @media (pointer: coarse) {
+  .btn,
   .btn-sm,
   .tab-pill,
   .sidebar-item,
   .copy-btn,
   .chrome-cmdk,
-  .code-tab {
+  .code-tab,
+  .brand,
+  .nav-links a,
+  .footer-links a,
+  .step-link {
+    min-height: 44px;
+  }
+  .copy-btn,
+  .tab-pill,
+  .code-tab,
+  .nav-links a,
+  .footer-links a {
+    min-width: 44px;
+  }
+  .cmdk-input-wrap {
+    padding: 6px 16px;
+  }
+  .cmdk-input-wrap input {
     min-height: 44px;
   }
   .icon-close {
@@ -1943,12 +2003,10 @@ input:focus-visible,
 
 @media (max-height: 520px) {
   .modal-backdrop {
-    padding: 12px 16px;
+    --modal-pad-top: 12px;
+    --modal-pad-bottom: 12px;
+    padding: var(--modal-pad-top) 16px var(--modal-pad-bottom);
     align-items: center;
-  }
-  .cmdk-dialog,
-  .issue-dialog {
-    max-height: calc(100dvh - 24px);
   }
   .cmdk-results {
     max-height: calc(100dvh - 88px);

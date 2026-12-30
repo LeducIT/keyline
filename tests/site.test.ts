@@ -25,11 +25,13 @@ describe('design tokens and static site invariants', () => {
     expect(read('site/tokens.css')).toBe(read('design/tokens.css'))
   })
 
-  it('aliases --kl-status-* tokens to the canonical SPA status tokens', () => {
+  it('aliases --kl-status-* tokens and defines metric-matched fallback fonts in shared design/tokens.css', () => {
     const tokens = read('design/tokens.css')
     for (const name of ['backlog', 'todo', 'in-progress', 'in-review', 'done', 'canceled', 'duplicate']) {
       expect(tokens).toContain(`--kl-status-${name}: var(--${name});`)
     }
+    expect(tokens).toContain("font-family: 'Inter Fallback';")
+    expect(tokens).toContain("font-family: 'JetBrains Mono Fallback';")
   })
 
   it('excludes .wrangler and wrangler configs in site/.assetsignore', () => {
@@ -71,6 +73,16 @@ describe('design tokens and static site invariants', () => {
     expect(html).toContain('npm run build &amp;&amp; npx wrangler deploy')
     expect(html).toContain('CF_ACCESS_TEAM_DOMAIN')
     expect(html).toContain('CF_ACCESS_AUD')
+    expect(html).toContain('self-hosted Access application')
+    expect(html).toContain('https://github.com/LeducIT/keyline#deploy-to-cloudflare')
+  })
+
+  it('locks scroll only on html (preserving sticky header) and wraps code blocks cleanly', () => {
+    const css = read('site/styles.css')
+    expect(css).toContain('html.is-modal-open {')
+    expect(css).not.toContain('body.is-modal-open')
+    expect(css).toContain('--modal-pad-top:')
+    expect(css).toContain('calc(100dvh - var(--modal-pad-top) - var(--modal-pad-bottom))')
   })
 
   it('scopes all :hover rules inside (hover: hover) and (pointer: fine)', () => {
@@ -114,6 +126,7 @@ describe('site/app.js snippets and interactive behavior', () => {
     const parsedRestBody = schema.create.parse(JSON.parse(bodyMatch![1]))
     expect(parsedRestBody.team_id).toBe('ENG')
     expect(parsedRestBody.priority).toBe('High')
+    expect(parsedRestBody).not.toHaveProperty('label_ids')
 
     // Webhook
     document.querySelector<HTMLButtonElement>('[data-snippet="webhook"]')!.click()
@@ -173,7 +186,17 @@ describe('site/app.js snippets and interactive behavior', () => {
     const closeBtn = document.querySelector<HTMLButtonElement>('#closeIssueModal')!
     expect(issueModal.hidden).toBe(false)
     expect(document.documentElement.classList.contains('is-modal-open')).toBe(true)
+    expect(document.body.classList.contains('is-modal-open')).toBe(false)
     expect(document.activeElement).toBe(closeBtn)
+
+    // Ctrl+wheel (pinch zoom) must NOT be cancelled; normal backdrop wheel IS cancelled
+    const pinchEvent = new WheelEvent('wheel', { deltaY: -10, ctrlKey: true, bubbles: true, cancelable: true })
+    issueModal.dispatchEvent(pinchEvent)
+    expect(pinchEvent.defaultPrevented).toBe(false)
+
+    const scrollLeakEvent = new WheelEvent('wheel', { deltaY: 20, ctrlKey: false, bubbles: true, cancelable: true })
+    issueModal.dispatchEvent(scrollLeakEvent)
+    expect(scrollLeakEvent.defaultPrevented).toBe(true)
 
     // Tab stays trapped inside the issue modal
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
@@ -201,7 +224,7 @@ describe('site/app.js snippets and interactive behavior', () => {
     expect(cmdkModal.hidden).toBe(true)
     expect(document.querySelector('#issueModalKey')!.textContent).toContain('ENG-144')
 
-    // Re-open Cmd+K and run a view switch -> closes issue modal cleanly
+    // Re-open Cmd+K and run a view switch -> closes issue modal cleanly and focuses the active tab
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))
     const listAction = Array.from(document.querySelectorAll<HTMLButtonElement>('#cmdkResults .cmdk-item')).find((b) =>
       b.textContent?.includes('List View'),
@@ -210,6 +233,64 @@ describe('site/app.js snippets and interactive behavior', () => {
     expect(cmdkModal.hidden).toBe(true)
     expect(issueModal.hidden).toBe(true)
     expect(document.querySelector('#view-tab-list')!.getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(document.querySelector('#view-tab-list'))
+  })
+
+  it('restores keyboard focus when closing an issue opened from Cmd+K and scrolls to #deploy even when hash is already #deploy', () => {
+    const openCmdKBtn = document.querySelector<HTMLButtonElement>('#openCmdK')!
+    openCmdKBtn.focus()
+    openCmdKBtn.click()
+
+    // Select ENG-142 from palette -> opens issue modal
+    const firstIssue = document.querySelector<HTMLButtonElement>('#cmdkResults [data-cmdk-idx="0"]')!
+    firstIssue.click()
+    expect(document.querySelector<HTMLElement>('#issueModal')!.hidden).toBe(false)
+
+    // Closing issue modal must return focus to #openCmdK (not document.body)
+    document.querySelector<HTMLButtonElement>('#closeIssueModal')!.click()
+    expect(document.activeElement).toBe(openCmdKBtn)
+
+    // Jump to Deploy must call scrollIntoView even when location.hash is already #deploy
+    window.location.hash = '#deploy'
+    const deployEl = document.querySelector<HTMLElement>('#deploy')!
+    const scrollSpy = vi.fn()
+    deployEl.scrollIntoView = scrollSpy
+
+    openCmdKBtn.click()
+    const deployAction = Array.from(document.querySelectorAll<HTMLButtonElement>('#cmdkResults .cmdk-item')).find(
+      (b) => b.textContent?.includes('Jump to Deploy'),
+    )!
+    deployAction.click()
+    expect(scrollSpy).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(deployEl)
+  })
+
+  it('guards Copy all commands so pasting cannot run migrations or deploy before wrangler.toml is edited', async () => {
+    let copiedText = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: vi.fn().mockImplementation(async (text: string) => {
+          copiedText = text
+        }),
+      },
+    })
+
+    document.querySelector<HTMLButtonElement>('#copyAllDeploy')!.click()
+    await Promise.resolve()
+
+    expect(copiedText).toContain('replace-with-d1-database-id')
+    expect(copiedText).toContain('CF_ACCESS_TEAM_DOMAIN')
+    expect(copiedText).toContain('CF_ACCESS_AUD')
+    expect(copiedText).toMatch(/if\s+grep\s+-qE/)
+    expect(copiedText).toContain('https://github.com/LeducIT/keyline#deploy-to-cloudflare')
+
+    // Confirm the guard regex actually matches wrangler.toml.example
+    const exampleToml = read('wrangler.toml.example')
+    const guardMatch = copiedText.match(/grep -qE '([^']+)'/)
+    expect(guardMatch).toBeTruthy()
+    const jsPattern = guardMatch![1].replace(/\[\[:space:\]\]/g, '\\s')
+    expect(new RegExp(jsPattern).test(exampleToml)).toBe(true)
   })
 
   it('reports Copy failures honestly and never gets stuck on Copied after rapid double-clicks', async () => {

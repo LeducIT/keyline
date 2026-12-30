@@ -130,7 +130,7 @@
       actor: "triage-agent",
       key: "ENG-144",
       time: "32m ago",
-      payload: '{ "team_id": "ENG", "title": "Preserve sequential team counters during Linear GraphQL import", "priority": "High", "label_ids": ["lbl_migration", "lbl_d1"] }'
+      payload: '{ "team_id": "ENG", "title": "Preserve sequential team counters during Linear GraphQL import", "priority": "High" }'
     },
     {
       tool: "mcp.add_comment",
@@ -144,7 +144,7 @@
       actor: "ops-agent",
       key: "OPS-41",
       time: "2h ago",
-      payload: '{ "q": "Cloudflare Access OTP", "team_id": "OPS" }'
+      payload: '{ "q": "Cloudflare Access", "team_id": "OPS" }'
     }
   ];
 
@@ -169,8 +169,7 @@
       '    "team_id": "ENG",',
       '    "title": "Ship dark-mode tokens to web app",',
       '    "status": "Todo",',
-      '    "priority": "High",',
-      '    "label_ids": ["lbl_ui_01", "lbl_mcp_02"]',
+      '    "priority": "High"',
       "  }'"
     ].join("\n"),
     webhook: [
@@ -186,7 +185,7 @@
       '    "status": "In Review",',
       '    "priority": "Urgent",',
       '    "gitBranchName": "eng-142-add-streamable-http-transport",',
-      '    "label_ids": ["lbl_mcp_01"],',
+      '    "label_ids": ["5c8e3f21-9b14-4d7c-8e2a-1f6b9a0d4e32"],',
       '    "updated_at": "2026-12-19T09:30:00.000Z"',
       "  }",
       "}"
@@ -195,20 +194,18 @@
 
   const DEPLOY_ALL_SCRIPT = [
     "# 1. Clone, install dependencies, and copy example config",
-    "git clone https://github.com/LeducIT/keyline.git && cd keyline && npm ci && cp wrangler.toml.example wrangler.toml",
-    "",
     "# 2. Provision D1 database and R2 bucket",
-    "npx wrangler d1 create keyline && npx wrangler r2 bucket create keyline-files",
-    "",
-    "# Edit wrangler.toml before steps 3-4:",
-    "#   - Set database_id to the ID returned by `wrangler d1 create keyline`",
-    "#   - Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD under [vars]",
-    "",
-    "# 3. Apply D1 schema migrations remotely",
-    "npx wrangler d1 migrations apply DB --remote",
-    "",
-    "# 4. Build the SPA and deploy the Worker",
-    "npm run build && npx wrangler deploy"
+    "# 3-4. Guarded until wrangler.toml has database_id, CF_ACCESS_TEAM_DOMAIN, and CF_ACCESS_AUD",
+    "git clone https://github.com/LeducIT/keyline.git && cd keyline && npm ci && cp wrangler.toml.example wrangler.toml &&",
+    "npx wrangler d1 create keyline && npx wrangler r2 bucket create keyline-files &&",
+    'if grep -qE \'replace-with-d1-database-id|CF_ACCESS_TEAM_DOMAIN[[:space:]]*=[[:space:]]*""|CF_ACCESS_AUD[[:space:]]*=[[:space:]]*""\' wrangler.toml; then',
+    '  printf \'\\nPaused before migrations and deploy.\\n\'',
+    '  printf \'Edit wrangler.toml with your D1 database_id and Cloudflare Access values (CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD).\\n\'',
+    '  printf \'See https://github.com/LeducIT/keyline#deploy-to-cloudflare, then run:\\n\'',
+    '  printf \'  npx wrangler d1 migrations apply DB --remote && npm run build && npx wrangler deploy\\n\'',
+    "else",
+    "  npx wrangler d1 migrations apply DB --remote && npm run build && npx wrangler deploy",
+    "fi"
   ].join("\n");
 
   const COLUMNS = [
@@ -267,14 +264,12 @@
     if (shouldLock && !scrollLocked) {
       const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
       document.documentElement.classList.add("is-modal-open");
-      document.body.classList.add("is-modal-open");
       if (scrollbarWidth > 0) {
         document.body.style.paddingRight = scrollbarWidth + "px";
       }
       scrollLocked = true;
     } else if (!shouldLock && scrollLocked) {
       document.documentElement.classList.remove("is-modal-open");
-      document.body.classList.remove("is-modal-open");
       document.body.style.paddingRight = "";
       scrollLocked = false;
     }
@@ -399,17 +394,20 @@
     renderMockup();
   }
 
-  function openIssueModal(key) {
+  function openIssueModal(key, options = {}) {
     const issue = ISSUES.find((i) => i.key === key);
     if (!issue) return;
 
     const modal = $("#issueModal");
     if (modal.hidden) {
+      const preferred = options.returnFocus;
       const activeEl = document.activeElement;
       const cmdkModal = $("#cmdkModal");
-      if (activeEl && (!cmdkModal || !cmdkModal.contains(activeEl))) {
+      if (preferred && preferred !== document.body && (!cmdkModal || !cmdkModal.contains(preferred))) {
+        issueReturnFocus = preferred;
+      } else if (activeEl && activeEl !== document.body && (!cmdkModal || !cmdkModal.contains(activeEl))) {
         issueReturnFocus = activeEl;
-      } else if (cmdkReturnFocus) {
+      } else if (cmdkReturnFocus && cmdkReturnFocus !== document.body) {
         issueReturnFocus = cmdkReturnFocus;
       }
     }
@@ -450,10 +448,23 @@
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
     syncScrollLock();
-    if (restoreFocus && $("#cmdkModal").hidden && issueReturnFocus && typeof issueReturnFocus.focus === "function") {
-      issueReturnFocus.focus();
+    if (restoreFocus && $("#cmdkModal").hidden) {
+      const target =
+        issueReturnFocus && issueReturnFocus.isConnected && typeof issueReturnFocus.focus === "function"
+          ? issueReturnFocus
+          : $("#openCmdK");
+      if (target && typeof target.focus === "function") {
+        target.focus();
+      }
     }
     issueReturnFocus = null;
+  }
+
+  function focusViewTab(view) {
+    const tab = $("#view-tab-" + view);
+    if (tab && typeof tab.focus === "function") {
+      tab.focus();
+    }
   }
 
   function getCmdkItems(query) {
@@ -464,7 +475,7 @@
       label: i.title,
       badge: i.actor === "agent" ? "Agent" : "Human",
       search: (i.key + " " + i.title + " " + i.labels.join(" ") + " " + i.statusLabel).toLowerCase(),
-      run: () => openIssueModal(i.key)
+      run: (prevFocus) => openIssueModal(i.key, { returnFocus: prevFocus })
     }));
 
     const actions = [
@@ -477,6 +488,7 @@
         run: () => {
           closeIssueModal({ restoreFocus: false });
           setView("board");
+          focusViewTab("board");
         }
       },
       {
@@ -488,6 +500,7 @@
         run: () => {
           closeIssueModal({ restoreFocus: false });
           setView("list");
+          focusViewTab("list");
         }
       },
       {
@@ -499,6 +512,7 @@
         run: () => {
           closeIssueModal({ restoreFocus: false });
           setView("agent");
+          focusViewTab("agent");
         }
       },
       {
@@ -509,7 +523,19 @@
         search: "deploy cloudflare wrangler d1 r2",
         run: () => {
           closeIssueModal({ restoreFocus: false });
-          location.hash = "#deploy";
+          const deploySection = $("#deploy");
+          if (deploySection) {
+            if (location.hash !== "#deploy" && window.history && typeof window.history.replaceState === "function") {
+              window.history.replaceState(null, "", "#deploy");
+            }
+            if (typeof deploySection.scrollIntoView === "function") {
+              deploySection.scrollIntoView({ behavior: "instant", block: "start" });
+            }
+            if (!deploySection.hasAttribute("tabindex")) {
+              deploySection.setAttribute("tabindex", "-1");
+            }
+            deploySection.focus({ preventScroll: true });
+          }
         }
       }
     ];
@@ -537,8 +563,9 @@
     const items = getCmdkItems($("#cmdkInput").value);
     const chosen = items[idx];
     if (!chosen) return;
+    const prevFocus = cmdkReturnFocus;
     closeCmdk({ restoreFocus: false });
-    chosen.run();
+    chosen.run(prevFocus);
   }
 
   function renderCmdkResults() {
@@ -698,6 +725,7 @@
   function preventBackdropScrollLeak(backdropEl) {
     if (!backdropEl) return;
     backdropEl.addEventListener("wheel", (e) => {
+      if (e.ctrlKey) return;
       const scrollHost = e.target.closest(".cmdk-results, .issue-dialog-scroll");
       if (!scrollHost || scrollHost.scrollHeight <= scrollHost.clientHeight) {
         e.preventDefault();
