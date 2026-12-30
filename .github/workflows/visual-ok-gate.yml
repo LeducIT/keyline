@@ -1,0 +1,103 @@
+name: Visual OK gate for main
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "PR number to evaluate, or 'all' for all open PRs targeting main"
+        required: false
+        default: "all"
+        type: string
+
+permissions:
+  statuses: write
+  pull-requests: read
+  contents: read
+
+concurrency:
+  group: visual-ok-main-${{ github.event.pull_request.number || inputs.pr_number || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const targetUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const input = context.payload.inputs?.pr_number?.trim();
+            let prs;
+            if (context.eventName === 'workflow_dispatch' && (!input || input === 'all')) {
+              prs = await github.paginate(github.rest.pulls.list, {
+                owner, repo, state: 'open', base: 'main', per_page: 100,
+              });
+            } else {
+              const number = context.payload.pull_request?.number ?? Number(input);
+              if (!Number.isSafeInteger(number) || number < 1) {
+                throw new Error("Expected a positive PR number or 'all'");
+              }
+              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+              if (pr.base.ref !== 'main') {
+                core.info(`Skipping PR #${number} because it does not target main`);
+                return;
+              }
+              prs = [pr];
+            }
+
+            const isVisualOk = label => (label?.name || '').toLowerCase() === 'visual-ok';
+            const unverified = {
+              state: 'pending',
+              description: 'visual-ok could not be verified for current head; re-apply label',
+            };
+
+            async function evaluate(pr) {
+              if (!pr.labels.some(isVisualOk)) {
+                return { state: 'pending', description: "PRs to main require Victor's visual-ok label" };
+              }
+
+              const { repo: headRepo, ref, sha } = pr.head;
+              if (!headRepo) return unverified;
+
+              // Octokit URL-encodes the ref as a query parameter.
+              const { data: rows } = await github.request('GET /repos/{owner}/{repo}/activity', {
+                owner: headRepo.owner.login, repo: headRepo.name,
+                ref: `refs/heads/${ref}`, per_page: 1,
+              });
+              if (!Array.isArray(rows) || rows[0]?.after !== sha) return unverified;
+              const pushedAt = Date.parse(rows[0].timestamp);
+              if (!Number.isFinite(pushedAt)) return unverified;
+
+              const events = await github.paginate(github.rest.issues.listEvents, {
+                owner, repo, issue_number: pr.number, per_page: 100,
+              });
+              let labeledAt = -Infinity;
+              for (const event of events) {
+                if (event.event === 'labeled' && isVisualOk(event.label)) {
+                  labeledAt = Math.max(labeledAt, Date.parse(event.created_at));
+                }
+              }
+              return labeledAt > pushedAt
+                ? { state: 'success', description: 'visual-ok verified for current head' }
+                : { state: 'pending', description: 'visual-ok predates latest push; remove and re-apply label' };
+            }
+
+            for (const pr of prs) {
+              let status = unverified;
+              try {
+                status = await evaluate(pr);
+              } catch (error) {
+                core.warning(`Could not verify PR #${pr.number}: ${error.message}`);
+              }
+              try {
+                await github.rest.repos.createCommitStatus({
+                  owner, repo, sha: pr.head.sha, context: 'visual-ok', target_url: targetUrl, ...status,
+                });
+              } catch (error) {
+                core.setFailed(`Could not post status for PR #${pr.number}: ${error.message}`);
+              }
+            }
