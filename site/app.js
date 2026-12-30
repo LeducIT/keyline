@@ -365,7 +365,7 @@
     }
 
     $$("[data-issue]").forEach((el) => {
-      el.addEventListener("click", () => openIssueModal(el.getAttribute("data-issue")));
+      el.addEventListener("click", () => openIssueModal(el.getAttribute("data-issue"), { returnFocus: el }));
     });
   }
 
@@ -403,11 +403,13 @@
       const preferred = options.returnFocus;
       const activeEl = document.activeElement;
       const cmdkModal = $("#cmdkModal");
-      if (preferred && preferred !== document.body && (!cmdkModal || !cmdkModal.contains(preferred))) {
+      const isUsable = (el) =>
+        Boolean(el && el !== document.body && el !== document.documentElement && (!cmdkModal || !cmdkModal.contains(el)));
+      if (isUsable(preferred)) {
         issueReturnFocus = preferred;
-      } else if (activeEl && activeEl !== document.body && (!cmdkModal || !cmdkModal.contains(activeEl))) {
+      } else if (isUsable(activeEl)) {
         issueReturnFocus = activeEl;
-      } else if (cmdkReturnFocus && cmdkReturnFocus !== document.body) {
+      } else if (isUsable(cmdkReturnFocus)) {
         issueReturnFocus = cmdkReturnFocus;
       }
     }
@@ -438,7 +440,7 @@
     syncScrollLock();
 
     const closeBtn = $("#closeIssueModal");
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
   function closeIssueModal(options = {}) {
@@ -454,7 +456,7 @@
           ? issueReturnFocus
           : $("#openCmdK");
       if (target && typeof target.focus === "function") {
-        target.focus();
+        target.focus({ preventScroll: true });
       }
     }
     issueReturnFocus = null;
@@ -608,7 +610,7 @@
     const resultsEl = $("#cmdkResults");
     if (resultsEl) resultsEl.scrollTop = 0;
     syncScrollLock();
-    input.focus();
+    input.focus({ preventScroll: true });
   }
 
   function closeCmdk(options = {}) {
@@ -622,9 +624,9 @@
     if (restoreFocus) {
       if (!$("#issueModal").hidden) {
         const closeBtn = $("#closeIssueModal");
-        if (closeBtn) closeBtn.focus();
-      } else if (cmdkReturnFocus && typeof cmdkReturnFocus.focus === "function") {
-        cmdkReturnFocus.focus();
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+      } else if (cmdkReturnFocus && cmdkReturnFocus.isConnected && typeof cmdkReturnFocus.focus === "function") {
+        cmdkReturnFocus.focus({ preventScroll: true });
       }
     }
     cmdkReturnFocus = null;

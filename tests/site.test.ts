@@ -8,7 +8,12 @@ import { events, statuses } from '../src/shared'
 const root = resolve(__dirname, '..')
 const read = (rel: string) => readFileSync(resolve(root, rel), 'utf8')
 
+let cleanupDocumentListeners: Array<() => void> = []
+
 function mountSite() {
+  for (const cleanup of cleanupDocumentListeners) cleanup()
+  cleanupDocumentListeners = []
+
   const html = read('site/index.html')
   const bodyMatch = html.match(/<body>([\s\S]*?)<script\s+src="\.\/app\.js"/i)
   if (!bodyMatch) throw new Error('Could not parse site/index.html body')
@@ -16,8 +21,23 @@ function mountSite() {
   document.body.className = ''
   document.body.style.paddingRight = ''
   document.body.innerHTML = bodyMatch[1]
-  const script = read('site/app.js')
-  new Function(script)()
+
+  const origAdd = document.addEventListener.bind(document)
+  document.addEventListener = ((
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ) => {
+    origAdd(type, listener, options)
+    cleanupDocumentListeners.push(() => document.removeEventListener(type, listener, options))
+  }) as typeof document.addEventListener
+
+  try {
+    const script = read('site/app.js')
+    new Function(script)()
+  } finally {
+    document.addEventListener = origAdd
+  }
 }
 
 describe('design tokens and static site invariants', () => {
@@ -27,7 +47,15 @@ describe('design tokens and static site invariants', () => {
 
   it('aliases --kl-status-* tokens and defines metric-matched fallback fonts in shared design/tokens.css', () => {
     const tokens = read('design/tokens.css')
-    for (const name of ['backlog', 'todo', 'in-progress', 'in-review', 'done', 'canceled', 'duplicate']) {
+    for (const name of [
+      'backlog',
+      'todo',
+      'in-progress',
+      'in-review',
+      'done',
+      'canceled',
+      'duplicate',
+    ]) {
       expect(tokens).toContain(`--kl-status-${name}: var(--${name});`)
     }
     expect(tokens).toContain("font-family: 'Inter Fallback';")
@@ -87,7 +115,10 @@ describe('design tokens and static site invariants', () => {
 
   it('scopes all :hover rules inside (hover: hover) and (pointer: fine)', () => {
     const css = read('site/styles.css')
-    const stripped = css.replace(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*\{[\s\S]*?\n\}/g, '')
+    const stripped = css.replace(
+      /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*\{[\s\S]*?\n\}/g,
+      '',
+    )
     expect(stripped).not.toMatch(/:hover\b/)
   })
 })
@@ -99,6 +130,8 @@ describe('site/app.js snippets and interactive behavior', () => {
   })
 
   afterEach(() => {
+    for (const cleanup of cleanupDocumentListeners) cleanup()
+    cleanupDocumentListeners = []
     vi.useRealTimers()
     vi.restoreAllMocks()
     document.body.innerHTML = ''
@@ -160,7 +193,9 @@ describe('site/app.js snippets and interactive behavior', () => {
   })
 
   it('supports ARIA tab roles and arrow-key navigation on both view and snippet tablists', () => {
-    const viewTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('#viewTablist [role="tab"]'))
+    const viewTabs = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#viewTablist [role="tab"]'),
+    )
     expect(viewTabs).toHaveLength(3)
     viewTabs[0].focus()
     viewTabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
@@ -168,7 +203,9 @@ describe('site/app.js snippets and interactive behavior', () => {
     expect(viewTabs[0].getAttribute('aria-selected')).toBe('false')
     expect(document.activeElement).toBe(viewTabs[1])
 
-    const snippetTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('#snippetTablist [role="tab"]'))
+    const snippetTabs = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#snippetTablist [role="tab"]'),
+    )
     expect(snippetTabs).toHaveLength(3)
     snippetTabs[0].focus()
     snippetTabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
@@ -190,11 +227,21 @@ describe('site/app.js snippets and interactive behavior', () => {
     expect(document.activeElement).toBe(closeBtn)
 
     // Ctrl+wheel (pinch zoom) must NOT be cancelled; normal backdrop wheel IS cancelled
-    const pinchEvent = new WheelEvent('wheel', { deltaY: -10, ctrlKey: true, bubbles: true, cancelable: true })
+    const pinchEvent = new WheelEvent('wheel', {
+      deltaY: -10,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
     issueModal.dispatchEvent(pinchEvent)
     expect(pinchEvent.defaultPrevented).toBe(false)
 
-    const scrollLeakEvent = new WheelEvent('wheel', { deltaY: 20, ctrlKey: false, bubbles: true, cancelable: true })
+    const scrollLeakEvent = new WheelEvent('wheel', {
+      deltaY: 20,
+      ctrlKey: false,
+      bubbles: true,
+      cancelable: true,
+    })
     issueModal.dispatchEvent(scrollLeakEvent)
     expect(scrollLeakEvent.defaultPrevented).toBe(true)
 
@@ -226,9 +273,9 @@ describe('site/app.js snippets and interactive behavior', () => {
 
     // Re-open Cmd+K and run a view switch -> closes issue modal cleanly and focuses the active tab
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))
-    const listAction = Array.from(document.querySelectorAll<HTMLButtonElement>('#cmdkResults .cmdk-item')).find((b) =>
-      b.textContent?.includes('List View'),
-    )!
+    const listAction = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#cmdkResults .cmdk-item'),
+    ).find((b) => b.textContent?.includes('List View'))!
     listAction.click()
     expect(cmdkModal.hidden).toBe(true)
     expect(issueModal.hidden).toBe(true)
@@ -257,12 +304,57 @@ describe('site/app.js snippets and interactive behavior', () => {
     deployEl.scrollIntoView = scrollSpy
 
     openCmdKBtn.click()
-    const deployAction = Array.from(document.querySelectorAll<HTMLButtonElement>('#cmdkResults .cmdk-item')).find(
-      (b) => b.textContent?.includes('Jump to Deploy'),
-    )!
+    const deployAction = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#cmdkResults .cmdk-item'),
+    ).find((b) => b.textContent?.includes('Jump to Deploy'))!
     deployAction.click()
     expect(scrollSpy).toHaveBeenCalledTimes(1)
     expect(document.activeElement).toBe(deployEl)
+  })
+
+  it('restores focus with preventScroll when opening an issue with nothing focused (Cmd+K and Safari-style clicks)', () => {
+    const openCmdKBtn = document.querySelector<HTMLButtonElement>('#openCmdK')!
+    const openCmdKFocusSpy = vi.spyOn(openCmdKBtn, 'focus')
+
+    // Case 1: Nothing focused (document.body), open Cmd+K -> Enter -> Escape
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    expect(document.activeElement).toBe(document.body)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))
+    expect(document.querySelector<HTMLElement>('#cmdkModal')!.hidden).toBe(false)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(document.querySelector<HTMLElement>('#cmdkModal')!.hidden).toBe(true)
+    expect(document.querySelector<HTMLElement>('#issueModal')!.hidden).toBe(false)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(document.querySelector<HTMLElement>('#issueModal')!.hidden).toBe(true)
+    expect(openCmdKFocusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(document.activeElement).toBe(openCmdKBtn)
+
+    // Case 2: Safari-style card click where the browser leaves document.body focused
+    openCmdKFocusSpy.mockClear()
+    openCmdKBtn.blur()
+    expect(document.activeElement).toBe(document.body)
+
+    const card = document.querySelector<HTMLButtonElement>('[data-issue="ENG-142"]')!
+    const cardFocusSpy = vi.spyOn(card, 'focus')
+    card.click()
+    expect(document.querySelector<HTMLElement>('#issueModal')!.hidden).toBe(false)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(document.querySelector<HTMLElement>('#issueModal')!.hidden).toBe(true)
+    expect(cardFocusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(document.activeElement).toBe(card)
+
+    // Case 3: Trigger element removed while modal is open -> falls back to #openCmdK with preventScroll
+    openCmdKFocusSpy.mockClear()
+    card.blur()
+    card.click()
+    card.remove()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(openCmdKFocusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(document.activeElement).toBe(openCmdKBtn)
   })
 
   it('guards Copy all commands so pasting cannot run migrations or deploy before wrangler.toml is edited', async () => {
