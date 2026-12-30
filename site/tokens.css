@@ -7,7 +7,7 @@
 :root {
   color-scheme: dark;
 
-  /* Web app SPA tokens */
+  /* Core palette & Web app SPA tokens (single source of truth) */
   --canvas: #0b0c10;
   --panel: #111318;
   --elevated: #161922;
@@ -15,7 +15,7 @@
   --border-hover: rgba(255, 255, 255, 0.14);
   --text: #f4f5f7;
   --secondary: #9aa3b5;
-  --muted: #687083;
+  --muted: #848ea4;
   --accent: #5e6ad2;
   --accent-hover: #7c86f5;
   --backlog: #80899c;
@@ -25,48 +25,53 @@
   --done: #7586fa;
   --canceled: #dd8686;
   --duplicate: #86a6b8;
-  --ui: 'Inter Variable', Inter, sans-serif;
-  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  --ui: 'Inter Variable', 'Inter Fallback', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Surfaces (dark-first obsidian / slate hierarchy) */
-  --kl-bg-canvas: #0b0c10;
-  --kl-bg-surface: #111318;
-  --kl-bg-elevated: #161922;
+  --kl-bg-canvas: var(--canvas);
+  --kl-bg-surface: var(--panel);
+  --kl-bg-elevated: var(--elevated);
   --kl-bg-hover: #1c202c;
   --kl-bg-active: #222736;
-  --kl-bg-overlay: rgba(7, 8, 12, 0.76);
+  --kl-bg-overlay: rgba(7, 8, 12, 0.78);
 
   /* Hairline borders */
   --kl-border-subtle: rgba(255, 255, 255, 0.06);
-  --kl-border-default: rgba(255, 255, 255, 0.09);
-  --kl-border-strong: rgba(255, 255, 255, 0.15);
+  --kl-border-default: var(--border);
+  --kl-border-strong: var(--border-hover);
   --kl-border-accent: rgba(94, 106, 210, 0.48);
 
-  /* Typography colors */
-  --kl-text-primary: #f4f5f7;
-  --kl-text-secondary: #9aa3b5;
-  --kl-text-tertiary: #6b7488;
-  --kl-text-inverse: #0b0c10;
+  /* Typography colors (WCAG AA >= 4.5:1 on canvas, panel, and elevated cards) */
+  --kl-text-primary: var(--text);
+  --kl-text-secondary: var(--secondary);
+  --kl-text-tertiary: var(--muted);
+  --kl-text-inverse: var(--canvas);
 
   /* Brand accent (electric indigo / violet) */
-  --kl-accent: #5e6ad2;
-  --kl-accent-bright: #7c86f5;
+  --kl-accent: var(--accent);
+  --kl-accent-bright: var(--accent-hover);
+  --kl-accent-hover-bg: #4d59c4;
   --kl-accent-soft: rgba(94, 106, 210, 0.16);
   --kl-accent-glow: rgba(124, 134, 245, 0.24);
 
-  /* Semantic issue status colors */
-  --kl-status-backlog: #6b7488;
-  --kl-status-todo: #9aa3b5;
-  --kl-status-in-progress: #f5a623;
-  --kl-status-in-review: #7c86f5;
-  --kl-status-done: #3ecf8e;
-  --kl-status-canceled: #ef5f67;
+  /* Semantic issue status colors (aliased to canonical SPA tokens) */
+  --kl-status-backlog: var(--backlog);
+  --kl-status-todo: var(--todo);
+  --kl-status-in-progress: var(--in-progress);
+  --kl-status-in-review: var(--in-review);
+  --kl-status-done: var(--done);
+  --kl-status-canceled: var(--canceled);
+  --kl-status-duplicate: var(--duplicate);
 
-  /* Priority colors */
-  --kl-priority-urgent: #ef5f67;
-  --kl-priority-high: #f59e0b;
-  --kl-priority-medium: #7c86f5;
-  --kl-priority-low: #6b7488;
+  /* Live / positive indicator */
+  --kl-positive: #3ecf8e;
+
+  /* Priority colors (WCAG AA >= 4.5:1 on elevated surfaces) */
+  --kl-priority-urgent: #f87171;
+  --kl-priority-high: #f5bf54;
+  --kl-priority-medium: #969fff;
+  --kl-priority-low: var(--secondary);
 
   /* Actor badges (AI Agent vs Human) */
   --kl-agent-bg: rgba(124, 134, 245, 0.14);
@@ -77,8 +82,8 @@
   --kl-human-text: #6ee7b7;
 
   /* Typography */
-  --kl-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --kl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --kl-font-sans: var(--ui);
+  --kl-font-mono: var(--mono);
 
   /* Type scale */
   --kl-text-xs: 0.75rem;     /* 12px */

@@ -1,2 +1,11 @@
 wrangler.toml.example
 wrangler.toml
+.wrangler
+.wrangler/
+.dev.vars
+.env
+.env.*
+.DS_Store
+*.log
+node_modules
+node_modules/

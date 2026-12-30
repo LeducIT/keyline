@@ -13,9 +13,9 @@
       actor: "agent",
       actorName: "coding-agent",
       labels: ["mcp", "worker"],
-      description: "Expose list_issues, search_issues, get_issue, create_issue, update_issue, and add_comment over /mcp with scoped Bearer token auth.",
+      description: "Expose all 13 MCP tools over /mcp with stateless Streamable HTTP and scoped Bearer token auth.",
       comments: [
-        { actor: "agent", author: "coding-agent", time: "4m ago", text: "Implemented JSON-RPC tool handlers in src/mcp/router.ts and verified schema validation against D1." },
+        { actor: "agent", author: "coding-agent", time: "4m ago", text: "Implemented JSON-RPC tool handlers in src/worker/mcp.ts and verified schema validation against D1." },
         { actor: "human", author: "Alex", time: "2m ago", text: "Looks super clean — let us add rate-limit headers before merging to dev." }
       ]
     },
@@ -46,7 +46,7 @@
       actor: "agent",
       actorName: "triage-agent",
       labels: ["migration", "d1"],
-      description: "Import teams, projects, labels, issues, and comments from Linear while keeping exact ENG-* / OPS-* issue numbers and advancing the D1 sequence table.",
+      description: "Import teams, projects, labels, issues, and comments from Linear while keeping exact ENG-* / OPS-* issue numbers and advancing the D1 sequence.",
       comments: [
         { actor: "agent", author: "triage-agent", time: "32m ago", text: "Created via /mcp create_issue after scanning Linear export requirements." }
       ]
@@ -62,15 +62,15 @@
       actor: "agent",
       actorName: "coding-agent",
       labels: ["webhooks", "security"],
-      description: "Sign issue.created, issue.updated, and comment.created webhook deliveries with X-Keyline-Signature using Web Crypto.",
+      description: "Sign issue.created, issue.updated, comment.created, and comment.updated webhook deliveries with X-Keyline-Signature using Web Crypto.",
       comments: [
-        { actor: "agent", author: "coding-agent", time: "2h ago", text: "Shipped with unit tests covering replay timestamp tolerance. Moved to Done." }
+        { actor: "agent", author: "coding-agent", time: "2h ago", text: "Shipped with unit tests covering HMAC-SHA256 verification. Moved to Done." }
       ]
     },
     {
       key: "ENG-138",
       team: "ENG",
-      title: "Cmd+K command palette with instant fuzzy filtering",
+      title: "Cmd+K command palette with instant key and title filtering",
       status: "done",
       statusLabel: "Done",
       priority: "medium",
@@ -94,9 +94,9 @@
       actor: "human",
       actorName: "Maya",
       labels: ["auth", "cloudflare"],
-      description: "Protect human dashboard routes with Cloudflare Access email OTP while leaving /mcp and /api authenticated by Bearer tokens.",
+      description: "Protect human dashboard routes with Cloudflare Access email OTP while serving /mcp and /api/v1/* on a Bearer-token hostname.",
       comments: [
-        { actor: "human", author: "Maya", time: "25m ago", text: "Bypass rule configured for /mcp and /api/* so agents authenticate cleanly with Bearer tokens." }
+        { actor: "human", author: "Maya", time: "25m ago", text: "Verified /api/v1/me and /mcp return 401 without a Bearer token on the agent hostname." }
       ]
     },
     {
@@ -112,7 +112,7 @@
       labels: ["auth", "mcp"],
       description: "Support read-only API tokens for status dashboards and release-note generators.",
       comments: [
-        { actor: "agent", author: "ops-agent", time: "1h ago", text: "Proposed scope schema: issues:read, issues:write, comments:write." }
+        { actor: "agent", author: "ops-agent", time: "1h ago", text: "Using workspace scopes: read, write, and admin." }
       ]
     }
   ];
@@ -123,28 +123,28 @@
       actor: "coding-agent",
       key: "ENG-142",
       time: "2m ago",
-      payload: '{ "key": "ENG-142", "status": "in_progress", "comment": "Implemented /mcp JSON-RPC router & D1 queries." }'
+      payload: '{ "issue": "ENG-142", "status": "In Progress", "priority": "Urgent" }'
     },
     {
       tool: "mcp.create_issue",
       actor: "triage-agent",
       key: "ENG-144",
       time: "32m ago",
-      payload: '{ "team": "ENG", "title": "Preserve sequential team counters during Linear GraphQL import", "priority": "high", "labels": ["migration", "d1"] }'
+      payload: '{ "team_id": "ENG", "title": "Preserve sequential team counters during Linear GraphQL import", "priority": "High", "label_ids": ["lbl_migration", "lbl_d1"] }'
     },
     {
       tool: "mcp.add_comment",
       actor: "coding-agent",
       key: "ENG-139",
       time: "2h ago",
-      payload: '{ "key": "ENG-139", "body": "All 14 webhook signature tests passing. Moving ticket to Done." }'
+      payload: '{ "issue": "ENG-139", "body": "All webhook signature tests passing. Moving ticket to Done." }'
     },
     {
       tool: "mcp.search_issues",
       actor: "ops-agent",
       key: "OPS-41",
       time: "2h ago",
-      payload: '{ "query": "Cloudflare Access OTP", "team": "OPS", "matches": 1 }'
+      payload: '{ "q": "Cloudflare Access OTP", "team_id": "OPS" }'
     }
   ];
 
@@ -155,37 +155,61 @@
       '    "keyline": {',
       '      "url": "https://your-keyline.example.com/mcp",',
       '      "headers": {',
-      '        "Authorization": "Bearer kl_live_your_scoped_token"',
+      '        "Authorization": "Bearer kl_your_scoped_token"',
       "      }",
       "    }",
       "  }",
       "}"
     ].join("\n"),
     rest: [
-      "curl -X POST https://your-keyline.example.com/api/issues \\",
-      '  -H "Authorization: Bearer kl_live_your_scoped_token" \\',
+      "curl -X POST https://your-keyline.example.com/api/v1/issues \\",
+      '  -H "Authorization: Bearer kl_your_scoped_token" \\',
       '  -H "Content-Type: application/json" \\',
       "  -d '{",
-      '    "team": "ENG",',
+      '    "team_id": "ENG",',
       '    "title": "Ship dark-mode tokens to web app",',
-      '    "priority": "high",',
-      '    "labels": ["ui", "mcp"]',
+      '    "status": "Todo",',
+      '    "priority": "High",',
+      '    "label_ids": ["lbl_ui_01", "lbl_mcp_02"]',
       "  }'"
     ].join("\n"),
     webhook: [
       "{",
+      '  "id": "d290f1ee-6c54-4b01-90e6-d701748f0851",',
       '  "event": "issue.updated",',
-      '  "timestamp": "2026-12-19T09:30:00Z",',
-      '  "actor": { "type": "agent", "name": "coding-agent" },',
-      '  "issue": {',
+      '  "data": {',
+      '    "id": "8f3c2a1b-4d5e-6f70-8a9b-0c1d2e3f4a5b",',
+      '    "team_id": "ENG",',
+      '    "number": 142,',
       '    "key": "ENG-142",',
       '    "title": "Add streamable HTTP transport for /mcp endpoint",',
-      '    "status": "in_review",',
-      '    "priority": "urgent"',
+      '    "status": "In Review",',
+      '    "priority": "Urgent",',
+      '    "gitBranchName": "eng-142-add-streamable-http-transport",',
+      '    "label_ids": ["lbl_mcp_01"],',
+      '    "updated_at": "2026-12-19T09:30:00.000Z"',
       "  }",
       "}"
     ].join("\n")
   };
+
+  const DEPLOY_ALL_SCRIPT = [
+    "# 1. Clone, install dependencies, and copy example config",
+    "git clone https://github.com/LeducIT/keyline.git && cd keyline && npm ci && cp wrangler.toml.example wrangler.toml",
+    "",
+    "# 2. Provision D1 database and R2 bucket",
+    "npx wrangler d1 create keyline && npx wrangler r2 bucket create keyline-files",
+    "",
+    "# Edit wrangler.toml before steps 3-4:",
+    "#   - Set database_id to the ID returned by `wrangler d1 create keyline`",
+    "#   - Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD under [vars]",
+    "",
+    "# 3. Apply D1 schema migrations remotely",
+    "npx wrangler d1 migrations apply DB --remote",
+    "",
+    "# 4. Build the SPA and deploy the Worker",
+    "npm run build && npx wrangler deploy"
+  ].join("\n");
 
   const COLUMNS = [
     { id: "todo", label: "Todo" },
@@ -194,12 +218,26 @@
     { id: "done", label: "Done" }
   ];
 
+  const FOCUSABLE_SELECTOR = [
+    "a[href]",
+    "button:not([disabled])",
+    "input:not([disabled])",
+    "textarea:not([disabled])",
+    "select:not([disabled])",
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(", ");
+
   const state = {
     view: "board",
     team: "ALL",
     snippet: "mcp",
     cmdkIndex: 0
   };
+
+  const copyTimers = new WeakMap();
+  let issueReturnFocus = null;
+  let cmdkReturnFocus = null;
+  let scrollLocked = false;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -216,6 +254,40 @@
       .replace(/"/g, "&quot;");
   }
 
+  function getActiveModal() {
+    const cmdkModal = $("#cmdkModal");
+    if (cmdkModal && !cmdkModal.hidden) return cmdkModal;
+    const issueModal = $("#issueModal");
+    if (issueModal && !issueModal.hidden) return issueModal;
+    return null;
+  }
+
+  function syncScrollLock() {
+    const shouldLock = Boolean(getActiveModal());
+    if (shouldLock && !scrollLocked) {
+      const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.documentElement.classList.add("is-modal-open");
+      document.body.classList.add("is-modal-open");
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = scrollbarWidth + "px";
+      }
+      scrollLocked = true;
+    } else if (!shouldLock && scrollLocked) {
+      document.documentElement.classList.remove("is-modal-open");
+      document.body.classList.remove("is-modal-open");
+      document.body.style.paddingRight = "";
+      scrollLocked = false;
+    }
+  }
+
+  function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
+      if (el.hasAttribute("hidden")) return false;
+      if (el.getAttribute("aria-hidden") === "true") return false;
+      return true;
+    });
+  }
+
   function renderMockup() {
     const canvas = $("#appCanvas");
     const items = filteredIssues();
@@ -226,6 +298,8 @@
       state.view === "agent"
         ? "Live /mcp tool invocations"
         : items.length + " issue" + (items.length === 1 ? "" : "s") + " · Click any ticket to inspect";
+
+    canvas.setAttribute("aria-labelledby", "view-tab-" + state.view);
 
     if (state.view === "board") {
       const colsHtml = COLUMNS.map((col) => {
@@ -265,8 +339,10 @@
           '<button type="button" class="list-row" data-issue="' + issue.key + '">' +
           '<span class="issue-key">' + issue.key + "</span>" +
           '<span class="list-row-title">' + escapeHtml(issue.title) + "</span>" +
+          '<span class="list-row-badges">' +
           '<span class="priority-pill prio-' + issue.priority + '">' + issue.priorityLabel + "</span>" +
           '<span class="actor-chip actor-' + issue.actor + '">' + (issue.actor === "agent" ? "Agent" : "Human") + "</span>" +
+          "</span>" +
           "</button>"
         )).join("");
         return (
@@ -305,6 +381,9 @@
       btn.classList.toggle("is-active", active);
       if (btn.getAttribute("role") === "tab") {
         btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+      } else {
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
       }
     });
     renderMockup();
@@ -313,7 +392,9 @@
   function setTeam(team) {
     state.team = team;
     $$("[data-team]").forEach((btn) => {
-      btn.classList.toggle("is-team-active", btn.getAttribute("data-team") === team);
+      const active = btn.getAttribute("data-team") === team;
+      btn.classList.toggle("is-team-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
     renderMockup();
   }
@@ -321,6 +402,18 @@
   function openIssueModal(key) {
     const issue = ISSUES.find((i) => i.key === key);
     if (!issue) return;
+
+    const modal = $("#issueModal");
+    if (modal.hidden) {
+      const activeEl = document.activeElement;
+      const cmdkModal = $("#cmdkModal");
+      if (activeEl && (!cmdkModal || !cmdkModal.contains(activeEl))) {
+        issueReturnFocus = activeEl;
+      } else if (cmdkReturnFocus) {
+        issueReturnFocus = cmdkReturnFocus;
+      }
+    }
+
     $("#issueModalKey").textContent = issue.key + " · " + issue.team;
     $("#issueModalTitle").textContent = issue.title;
     $("#issueModalMeta").innerHTML =
@@ -334,21 +427,33 @@
       '<div class="comment-head">' +
       '<span class="actor-chip actor-' + c.actor + '">' + (c.actor === "agent" ? "Agent" : "Human") + "</span>" +
       "<strong>" + escapeHtml(c.author) + "</strong>" +
-      '<span style="color:var(--kl-text-tertiary);margin-left:auto;">' + c.time + "</span>" +
+      '<span class="comment-time">' + c.time + "</span>" +
       "</div>" +
       '<p class="comment-body">' + escapeHtml(c.text) + "</p>" +
       "</div>"
     )).join("");
 
-    const modal = $("#issueModal");
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
+    const scrollEl = $("#issueModalScroll");
+    if (scrollEl) scrollEl.scrollTop = 0;
+    syncScrollLock();
+
+    const closeBtn = $("#closeIssueModal");
+    if (closeBtn) closeBtn.focus();
   }
 
-  function closeIssueModal() {
+  function closeIssueModal(options = {}) {
+    const { restoreFocus = true } = options;
     const modal = $("#issueModal");
+    if (modal.hidden) return;
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
+    syncScrollLock();
+    if (restoreFocus && $("#cmdkModal").hidden && issueReturnFocus && typeof issueReturnFocus.focus === "function") {
+      issueReturnFocus.focus();
+    }
+    issueReturnFocus = null;
   }
 
   function getCmdkItems(query) {
@@ -363,14 +468,77 @@
     }));
 
     const actions = [
-      { type: "action", key: "VIEW", label: "Switch preview to Kanban Board", badge: "View", search: "board kanban view", run: () => setView("board") },
-      { type: "action", key: "VIEW", label: "Switch preview to List View", badge: "View", search: "list view", run: () => setView("list") },
-      { type: "action", key: "MCP", label: "Switch preview to Agent Feed (/mcp)", badge: "MCP", search: "agent feed mcp activity", run: () => setView("agent") },
-      { type: "action", key: "DEPLOY", label: "Jump to Deploy on Cloudflare", badge: "Jump", search: "deploy cloudflare wrangler d1 r2", run: () => { location.hash = "#deploy"; } }
+      {
+        type: "action",
+        key: "VIEW",
+        label: "Switch preview to Kanban Board",
+        badge: "View",
+        search: "board kanban view",
+        run: () => {
+          closeIssueModal({ restoreFocus: false });
+          setView("board");
+        }
+      },
+      {
+        type: "action",
+        key: "VIEW",
+        label: "Switch preview to List View",
+        badge: "View",
+        search: "list view",
+        run: () => {
+          closeIssueModal({ restoreFocus: false });
+          setView("list");
+        }
+      },
+      {
+        type: "action",
+        key: "MCP",
+        label: "Switch preview to Agent Feed (/mcp)",
+        badge: "MCP",
+        search: "agent feed mcp activity",
+        run: () => {
+          closeIssueModal({ restoreFocus: false });
+          setView("agent");
+        }
+      },
+      {
+        type: "action",
+        key: "DEPLOY",
+        label: "Jump to Deploy on Cloudflare",
+        badge: "Jump",
+        search: "deploy cloudflare wrangler d1 r2",
+        run: () => {
+          closeIssueModal({ restoreFocus: false });
+          location.hash = "#deploy";
+        }
+      }
     ];
 
     const all = issueItems.concat(actions);
     return q ? all.filter((item) => item.search.includes(q)) : all;
+  }
+
+  function updateCmdkSelection(newIndex, options = {}) {
+    const { scroll = true } = options;
+    const buttons = $$("#cmdkResults [data-cmdk-idx]");
+    if (!buttons.length) return;
+    state.cmdkIndex = ((newIndex % buttons.length) + buttons.length) % buttons.length;
+    buttons.forEach((btn, idx) => {
+      const selected = idx === state.cmdkIndex;
+      btn.classList.toggle("is-selected", selected);
+      btn.setAttribute("aria-selected", selected ? "true" : "false");
+      if (selected && scroll && typeof btn.scrollIntoView === "function") {
+        btn.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function executeCmdkItem(idx) {
+    const items = getCmdkItems($("#cmdkInput").value);
+    const chosen = items[idx];
+    if (!chosen) return;
+    closeCmdk({ restoreFocus: false });
+    chosen.run();
   }
 
   function renderCmdkResults() {
@@ -385,68 +553,164 @@
     }
 
     resultsEl.innerHTML = items.map((item, idx) => (
-      '<button type="button" class="cmdk-item ' + (idx === state.cmdkIndex ? "is-selected" : "") + '" data-cmdk-idx="' + idx + '">' +
+      '<button type="button" class="cmdk-item ' + (idx === state.cmdkIndex ? "is-selected" : "") + '" role="option" aria-selected="' + (idx === state.cmdkIndex ? "true" : "false") + '" data-cmdk-idx="' + idx + '">' +
       '<span class="issue-key">' + escapeHtml(item.key) + "</span>" +
       '<span class="list-row-title">' + escapeHtml(item.label) + "</span>" +
       '<span class="label-pill">' + escapeHtml(item.badge) + "</span>" +
       "</button>"
     )).join("");
 
-    $$("[data-cmdk-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-cmdk-idx"));
-        closeCmdk();
-        if (items[idx]) items[idx].run();
-      });
+    $$("#cmdkResults [data-cmdk-idx]").forEach((btn) => {
+      const idx = Number(btn.getAttribute("data-cmdk-idx"));
+      btn.addEventListener("click", () => executeCmdkItem(idx));
+      btn.addEventListener("focus", () => updateCmdkSelection(idx, { scroll: true }));
     });
   }
 
   function openCmdk() {
     const modal = $("#cmdkModal");
+    if (modal.hidden) {
+      cmdkReturnFocus = document.activeElement;
+    }
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
     state.cmdkIndex = 0;
     const input = $("#cmdkInput");
     input.value = "";
     renderCmdkResults();
-    setTimeout(() => input.focus(), 10);
+    const resultsEl = $("#cmdkResults");
+    if (resultsEl) resultsEl.scrollTop = 0;
+    syncScrollLock();
+    input.focus();
   }
 
-  function closeCmdk() {
+  function closeCmdk(options = {}) {
+    const { restoreFocus = true } = options;
     const modal = $("#cmdkModal");
+    if (modal.hidden) return;
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
+    syncScrollLock();
+
+    if (restoreFocus) {
+      if (!$("#issueModal").hidden) {
+        const closeBtn = $("#closeIssueModal");
+        if (closeBtn) closeBtn.focus();
+      } else if (cmdkReturnFocus && typeof cmdkReturnFocus.focus === "function") {
+        cmdkReturnFocus.focus();
+      }
+    }
+    cmdkReturnFocus = null;
   }
 
   function setSnippet(name) {
     state.snippet = name;
     $$("[data-snippet]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.getAttribute("data-snippet") === name);
+      const active = btn.getAttribute("data-snippet") === name;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.setAttribute("tabindex", active ? "0" : "-1");
     });
+    const body = $("#codePanelBody");
+    if (body) body.setAttribute("aria-labelledby", "snippet-tab-" + name);
     $("#codePanelContent").textContent = SNIPPETS[name] || "";
   }
 
+  function bindTablist(tablistEl, onActivate) {
+    if (!tablistEl) return;
+    tablistEl.addEventListener("keydown", (e) => {
+      const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+      if (!tabs.length) return;
+      const current = tabs.indexOf(document.activeElement);
+      if (current === -1) return;
+
+      let next = null;
+      if (e.key === "ArrowRight") next = (current + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+
+      if (next !== null) {
+        e.preventDefault();
+        onActivate(tabs[next]);
+        tabs[next].focus();
+      }
+    });
+  }
+
   async function copyText(text, btn) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied && typeof document.execCommand === "function") {
       const ta = document.createElement("textarea");
       ta.value = text;
+      ta.setAttribute("readonly", "");
       ta.style.position = "fixed";
       ta.style.opacity = "0";
+      ta.style.pointerEvents = "none";
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      try {
+        copied = Boolean(document.execCommand("copy"));
+      } catch {
+        copied = false;
+      }
       ta.remove();
     }
+
     const label = btn.querySelector(".copy-label") || btn;
-    const original = label.textContent;
-    btn.classList.add("is-copied");
-    label.textContent = "Copied";
-    setTimeout(() => {
+    if (!btn.dataset.originalLabel) {
+      btn.dataset.originalLabel = label.textContent;
+    }
+
+    const prevTimer = copyTimers.get(btn);
+    if (prevTimer) clearTimeout(prevTimer);
+
+    const live = $("#copyLiveRegion");
+    if (copied) {
+      btn.classList.remove("is-copy-failed");
+      btn.classList.add("is-copied");
+      label.textContent = "Copied";
+      if (live) live.textContent = "Copied to clipboard";
+    } else {
       btn.classList.remove("is-copied");
-      label.textContent = original;
+      btn.classList.add("is-copy-failed");
+      label.textContent = "Copy failed";
+      if (live) live.textContent = "Copy failed";
+    }
+
+    const timer = setTimeout(() => {
+      btn.classList.remove("is-copied", "is-copy-failed");
+      label.textContent = btn.dataset.originalLabel;
+      copyTimers.delete(btn);
     }, 1600);
+    copyTimers.set(btn, timer);
+  }
+
+  function preventBackdropScrollLeak(backdropEl) {
+    if (!backdropEl) return;
+    backdropEl.addEventListener("wheel", (e) => {
+      const scrollHost = e.target.closest(".cmdk-results, .issue-dialog-scroll");
+      if (!scrollHost || scrollHost.scrollHeight <= scrollHost.clientHeight) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = scrollHost.scrollTop <= 0 && e.deltaY < 0;
+      const atBottom =
+        scrollHost.scrollTop + scrollHost.clientHeight >= scrollHost.scrollHeight - 1 &&
+        e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    }, { passive: false });
   }
 
   $$("[data-view]").forEach((btn) => {
@@ -461,16 +725,26 @@
     btn.addEventListener("click", () => setSnippet(btn.getAttribute("data-snippet")));
   });
 
+  bindTablist($("#viewTablist"), (tab) => setView(tab.getAttribute("data-view")));
+  bindTablist($("#snippetTablist"), (tab) => setSnippet(tab.getAttribute("data-snippet")));
+
   $$("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy"), btn));
   });
+
+  const copyAllDeployBtn = $("#copyAllDeploy");
+  if (copyAllDeployBtn) {
+    copyAllDeployBtn.addEventListener("click", (e) => {
+      copyText(DEPLOY_ALL_SCRIPT, e.currentTarget);
+    });
+  }
 
   $("#copyCodePanel").addEventListener("click", (e) => {
     copyText(SNIPPETS[state.snippet] || "", e.currentTarget);
   });
 
   $("#openCmdK").addEventListener("click", openCmdk);
-  $("#closeIssueModal").addEventListener("click", closeIssueModal);
+  $("#closeIssueModal").addEventListener("click", () => closeIssueModal());
 
   $("#cmdkModal").addEventListener("click", (e) => {
     if (e.target === e.currentTarget) closeCmdk();
@@ -479,6 +753,9 @@
   $("#issueModal").addEventListener("click", (e) => {
     if (e.target === e.currentTarget) closeIssueModal();
   });
+
+  preventBackdropScrollLeak($("#cmdkModal"));
+  preventBackdropScrollLeak($("#issueModal"));
 
   $("#cmdkInput").addEventListener("input", () => {
     state.cmdkIndex = 0;
@@ -494,8 +771,46 @@
     }
 
     if (e.key === "Escape") {
-      if (!$("#cmdkModal").hidden) closeCmdk();
-      if (!$("#issueModal").hidden) closeIssueModal();
+      if (!$("#cmdkModal").hidden) {
+        e.preventDefault();
+        closeCmdk();
+        return;
+      }
+      if (!$("#issueModal").hidden) {
+        e.preventDefault();
+        closeIssueModal();
+        return;
+      }
+      return;
+    }
+
+    const activeModal = getActiveModal();
+    if (activeModal && e.key === "Tab") {
+      const dialog = activeModal.querySelector('[role="dialog"]');
+      const focusables = dialog ? getFocusableElements(dialog) : [];
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const activeEl = document.activeElement;
+
+      if (!dialog.contains(activeEl)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+      if (e.shiftKey && activeEl === first) {
+        e.preventDefault();
+        last.focus();
+        return;
+      }
+      if (!e.shiftKey && activeEl === last) {
+        e.preventDefault();
+        first.focus();
+        return;
+      }
       return;
     }
 
@@ -504,17 +819,17 @@
       if (!items.length) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        state.cmdkIndex = (state.cmdkIndex + 1) % items.length;
-        renderCmdkResults();
+        updateCmdkSelection(state.cmdkIndex + 1, { scroll: true });
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        state.cmdkIndex = (state.cmdkIndex - 1 + items.length) % items.length;
-        renderCmdkResults();
+        updateCmdkSelection(state.cmdkIndex - 1, { scroll: true });
       } else if (e.key === "Enter") {
         e.preventDefault();
-        const chosen = items[state.cmdkIndex];
-        closeCmdk();
-        if (chosen) chosen.run();
+        const focusedItem = document.activeElement && document.activeElement.closest
+          ? document.activeElement.closest("#cmdkResults [data-cmdk-idx]")
+          : null;
+        const idx = focusedItem ? Number(focusedItem.getAttribute("data-cmdk-idx")) : state.cmdkIndex;
+        executeCmdkItem(idx);
       }
     }
   });
