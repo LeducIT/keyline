@@ -1,0 +1,13 @@
+# Example Cloudflare Workers Static Assets configuration for the Keyline landing page.
+# Copy to wrangler.toml (gitignored) and customize for your own domain/account.
+
+name = "keyline-site"
+compatibility_date = "2026-01-01"
+
+# Optional custom domain route (keep above [assets]):
+# routes = [
+#   { pattern = "keyline.example.com", custom_domain = true }
+# ]
+
+[assets]
+directory = "."

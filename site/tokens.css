@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Keyline Design System — Shared Tokens
+   Canonical source: design/tokens.css
+   Used identically by the Keyline landing page and the Keyline web app SPA.
+   ========================================================================== */
+
+/* Metric-matched fallback fonts shared by both the SPA and landing page */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+  size-adjust: 107.4%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New');
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Core palette & Web app SPA tokens (single source of truth) */
+  --canvas: #0b0c10;
+  --panel: #111318;
+  --elevated: #161922;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.14);
+  --text: #f4f5f7;
+  --secondary: #9aa3b5;
+  --muted: #848ea4;
+  --accent: #5e6ad2;
+  --accent-hover: #7c86f5;
+  --backlog: #80899c;
+  --todo: #c4cbd9;
+  --in-progress: #f5bf54;
+  --in-review: #b599ff;
+  --done: #7586fa;
+  --canceled: #dd8686;
+  --duplicate: #86a6b8;
+  --ui: 'Inter Variable', 'Inter Fallback', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces (dark-first obsidian / slate hierarchy) */
+  --kl-bg-canvas: var(--canvas);
+  --kl-bg-surface: var(--panel);
+  --kl-bg-elevated: var(--elevated);
+  --kl-bg-hover: #1c202c;
+  --kl-bg-active: #222736;
+  --kl-bg-overlay: rgba(7, 8, 12, 0.78);
+
+  /* Hairline borders */
+  --kl-border-subtle: rgba(255, 255, 255, 0.06);
+  --kl-border-default: var(--border);
+  --kl-border-strong: var(--border-hover);
+  --kl-border-accent: rgba(94, 106, 210, 0.48);
+
+  /* Typography colors (WCAG AA >= 4.5:1 on canvas, panel, and elevated cards) */
+  --kl-text-primary: var(--text);
+  --kl-text-secondary: var(--secondary);
+  --kl-text-tertiary: var(--muted);
+  --kl-text-inverse: var(--canvas);
+
+  /* Brand accent (electric indigo / violet) */
+  --kl-accent: var(--accent);
+  --kl-accent-bright: var(--accent-hover);
+  --kl-accent-hover-bg: #4d59c4;
+  --kl-accent-soft: rgba(94, 106, 210, 0.16);
+  --kl-accent-glow: rgba(124, 134, 245, 0.24);
+
+  /* Semantic issue status colors (aliased to canonical SPA tokens) */
+  --kl-status-backlog: var(--backlog);
+  --kl-status-todo: var(--todo);
+  --kl-status-in-progress: var(--in-progress);
+  --kl-status-in-review: var(--in-review);
+  --kl-status-done: var(--done);
+  --kl-status-canceled: var(--canceled);
+  --kl-status-duplicate: var(--duplicate);
+
+  /* Live / positive indicator */
+  --kl-positive: #3ecf8e;
+
+  /* Priority colors (WCAG AA >= 4.5:1 on elevated surfaces) */
+  --kl-priority-urgent: #f87171;
+  --kl-priority-high: #f5bf54;
+  --kl-priority-medium: #969fff;
+  --kl-priority-low: var(--secondary);
+
+  /* Actor badges (AI Agent vs Human) */
+  --kl-agent-bg: rgba(124, 134, 245, 0.14);
+  --kl-agent-border: rgba(124, 134, 245, 0.34);
+  --kl-agent-text: #a5aeff;
+  --kl-human-bg: rgba(62, 207, 142, 0.12);
+  --kl-human-border: rgba(62, 207, 142, 0.3);
+  --kl-human-text: #6ee7b7;
+
+  /* Typography */
+  --kl-font-sans: var(--ui);
+  --kl-font-mono: var(--mono);
+
+  /* Type scale */
+  --kl-text-xs: 0.75rem;     /* 12px */
+  --kl-text-sm: 0.8125rem;   /* 13px */
+  --kl-text-base: 0.9375rem; /* 15px */
+  --kl-text-lg: 1.125rem;    /* 18px */
+  --kl-text-xl: 1.375rem;    /* 22px */
+
+  /* Radii */
+  --kl-radius-xs: 4px;
+  --kl-radius-sm: 6px;
+  --kl-radius-md: 10px;
+  --kl-radius-lg: 14px;
+  --kl-radius-xl: 18px;
+  --kl-radius-pill: 9999px;
+
+  /* Elevation / shadows */
+  --kl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --kl-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --kl-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --kl-shadow-accent: 0 0 0 1px rgba(124, 134, 245, 0.25), 0 8px 28px rgba(94, 106, 210, 0.24);
+
+  /* Layout & motion */
+  --kl-container-max: 1160px;
+  --kl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kl-duration-fast: 140ms;
+  --kl-duration-base: 220ms;
+}

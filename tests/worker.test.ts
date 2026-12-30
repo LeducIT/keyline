@@ -234,4 +234,48 @@ describe('Keyline Worker', { timeout: 30000 }, () => {
     expect(JSON.parse(deliveries[1].body).event).toBe('test')
     await api('webhooks/' + hook.id, undefined, 'DELETE')
   })
+  it('executes the published site REST snippet and Agent Feed MCP payloads against the real Worker', async () => {
+    const appJs = readFileSync('site/app.js', 'utf8')
+    const restMatch = appJs.match(/rest:\s*\[([\s\S]*?)\]\.join\("\\n"\)/)
+    expect(restMatch).toBeTruthy()
+    const restCurl = new Function(`return [${restMatch![1]}].join("\\n")`)() as string
+    const bodyMatch = restCurl.match(/-d '([\s\S]*)'/)
+    expect(bodyMatch).toBeTruthy()
+    const restPayload = JSON.parse(bodyMatch![1]) as Record<string, unknown>
+
+    // REST snippet must return 201 against the real Worker (not 409)
+    const writer = await api('tokens', { name: 'site-snippet-writer', scope: 'write' })
+    const created = await api('issues', restPayload, 'POST', 201, writer.token)
+    expect(created.team_id).toBe('ENG')
+    expect(created.title).toBe(restPayload.title)
+
+    // Seed matching issue numbers so every Agent Feed MCP example executes cleanly
+    await api('issues', { team_id: 'ENG', number: 142, title: 'Add streamable HTTP transport for /mcp endpoint' })
+    await api('issues', { team_id: 'ENG', number: 139, title: 'HMAC-SHA256 signature verification for outbound webhooks' })
+    await api('issues', {
+      team_id: 'OPS',
+      number: 41,
+      title: 'Configure Cloudflare Access email One-Time PIN policy',
+    })
+
+    const feedMatch = appJs.match(/const AGENT_FEED = (\[[\s\S]*?\n  \]);/)
+    expect(feedMatch).toBeTruthy()
+    const agentFeed = new Function(`return ${feedMatch![1]}`)() as Array<{
+      tool: string
+      key: string
+      payload: string
+    }>
+    expect(agentFeed.length).toBeGreaterThanOrEqual(4)
+
+    for (const entry of agentFeed) {
+      const toolName = entry.tool.replace(/^mcp\./, '')
+      const args = JSON.parse(entry.payload) as Record<string, unknown>
+      const response = await rpc(writer.token, 'tools/call', { name: toolName, arguments: args })
+      expect(response.isError, `${entry.tool}: ${response.content[0].text}`).not.toBe(true)
+      if (toolName === 'search_issues') {
+        const results = JSON.parse(response.content[0].text) as Array<{ key: string }>
+        expect(results.some((r) => r.key === entry.key)).toBe(true)
+      }
+    }
+  })
 })
