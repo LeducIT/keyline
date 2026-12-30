@@ -1,0 +1,3 @@
+# Local Wrangler only. Set to a development email if desired.
+DEV_AUTH = "true"
+DEV_EMAIL = ""

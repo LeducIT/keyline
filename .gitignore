@@ -5,3 +5,7 @@ dist/
 wrangler.toml
 .DS_Store
 *.log
+.env*
+.dev.vars.*
+!.dev.vars.example
+coverage/
